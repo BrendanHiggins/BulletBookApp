@@ -2,11 +2,7 @@ import type {Config} from 'tailwindcss';
 
 export default {
   darkMode: ['class'],
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: ['./renderer/index.html', './renderer/src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: {
@@ -77,12 +73,12 @@ export default {
             height: '0',
           },
           to: {
-            height: 'var(--radix-accordion-content-height)',
+            height: 'var(--kb-accordion-content-height)',
           },
         },
         'accordion-up': {
           from: {
-            height: 'var(--radix-accordion-content-height)',
+            height: 'var(--kb-accordion-content-height)',
           },
           to: {
             height: '0',

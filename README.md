@@ -1,27 +1,34 @@
 # BulletBook Desktop
 
-BulletBook is a minimalist, rapid-fire book journal application rebuilt as a desktop application using **Electron** and **Bun**, with book data stored completely locally in a `books.json` file.
+BulletBook is a minimalist, rapid-fire book journal application built as a high-performance desktop application using **Electron**, **SolidJS**, **Vite (electron-vite)**, **TypeScript**, and **Bun**, with book and profile data stored completely locally in JSON files in `%APPDATA%\bulletbook\`.
 
 No cloud databases, no subscriptions, no accounts required. Everything stays private on your local machine.
 
 ---
 
-## Features
+## Tech Stack
 
-- **Local Book Storage**: Reads and writes book records directly to a local JSON file (`books.json`).
-- **Data Folder Access**: One-click opening of your local data folder in File Explorer to inspect, backup, or edit your raw `books.json`.
-- **Searchable & Filterable Library**: Filter by status (TBR, Reading, Finished, DNF), category (Fiction/Non-Fiction), genres, sub-genres, formats, tags, and ratings.
-- **Metrics Dashboard**: Visual reading analytics with charts (Top Genres, Format Breakdown, Pages Read Per Year, Monthly Distribution).
-- **Achievements & Badges**: Unlockable reading milestones based on books and pages tracked.
-- **Customizable Themes**: 20 color schemes, customizable background patterns (SVG hero patterns), and custom display preferences (half-star ratings, spice ratings, romance tropes, series headers).
-- **Import / Export**: Export your library to a standalone JSON file anytime or import an existing JSON library.
+- **Runtime & Package Manager**: [Bun](https://bun.sh/)
+- **Desktop Shell**: [Electron](https://www.electronjs.org/)
+- **Build Tool**: [electron-vite](https://electron-vite.org/) + [Vite](https://vitejs.dev/)
+- **UI Framework**: [SolidJS](https://www.solidjs.com/) + `@solidjs/router`
+- **Component Primitives**: [Kobalte](https://kobalte.dev/)
+- **Charts**: [Chart.js](https://www.chartjs.org/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Testing**: [Vitest](https://vitest.dev/)
 
 ---
 
-## Prerequisites
+## Features
 
-- [Bun](https://bun.sh/) (v1.0+)
-- [Node.js](https://nodejs.org/) (for Electron runtime)
+- **Multi-Profile Local Storage**: Up to 6 independent profiles with dedicated JSON databases and book files.
+- **Fast Startup**: Synchronous profile and settings bootstrap—loads immediately without hydration delays.
+- **Data Folder Access**: One-click opening of your local data folder in File Explorer to inspect, backup, or edit raw JSON.
+- **Searchable & Sortable Library**: Filter by status (TBR, Reading, Finished, DNF), genres, sub-genres, formats, tags, ratings, spice level, and entry completeness, with collapsible series grouping.
+- **Metrics Dashboard**: Visual reading analytics with charts (Top Genres, Format Breakdown, Pages Read Per Year, Top Authors).
+- **Achievements & Badges**: Unlockable reading milestones based on books and pages tracked.
+- **Customizable Themes**: 20 color schemes, customizable background SVG patterns, opacity slider, and custom display preferences.
+- **Import / Export**: Export your library to a standalone JSON file anytime or import existing JSON libraries.
 
 ---
 
@@ -33,17 +40,22 @@ bun install
 ```
 
 ### 2. Run in Development Mode
-To run with live reloading and hot module replacement:
+To run Electron with instant Vite Hot Module Replacement (HMR):
 ```bash
-bun run dev:electron
+bun run dev
 ```
-*(Or run `bun run dev` to access the web interface directly in your browser at `http://localhost:9002`)*
 
 ### 3. Build & Run Desktop App
-To build the static frontend and launch the Electron desktop app:
+To build the production bundles and launch the desktop app:
 ```bash
 bun run build
 bun run start
+```
+
+### 4. Typecheck & Test
+```bash
+bun run typecheck
+bun x vitest run
 ```
 
 ---

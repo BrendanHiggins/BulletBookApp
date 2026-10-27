@@ -1,0 +1,92 @@
+import { createSignal } from "solid-js";
+import { createStore } from "solid-js/store";
+import { DEFAULT_SETTINGS, type AppSettings, type LoadedSettings } from "@shared/types";
+
+export const ALL_THEMES = [
+  "red", "pink", "fuchsia", "purple", "violet", "indigo", "blue", "azure",
+  "cyan", "jade", "green", "lime", "yellow", "amber", "pumpkin", "orange",
+  "sand", "grey", "zinc", "slate",
+] as const;
+export const DEFAULT_THEME = "indigo";
+
+const SAVE_DEBOUNCE_MS = 300;
+
+export function getValidTheme(raw?: unknown): string {
+  if (typeof raw === "string" && (ALL_THEMES as readonly string[]).includes(raw.toLowerCase())) {
+    return raw.toLowerCase();
+  }
+  return DEFAULT_THEME;
+}
+
+/** Normalizes a settings payload from disk into a full AppSettings object. */
+export function normalizeSettings(loaded: LoadedSettings | null | undefined, fallbackName: string): AppSettings {
+  const next: AppSettings = { ...DEFAULT_SETTINGS, username: fallbackName };
+  if (!loaded) return next;
+  for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof AppSettings)[]) {
+    const value = loaded[key];
+    if (value !== undefined && value !== null) (next as any)[key] = value;
+  }
+  if (loaded.profilePhoto === null) next.profilePhoto = null;
+  next.theme = getValidTheme(next.theme);
+  next.backgroundTheme = getValidTheme(next.backgroundTheme);
+  next.skipSplashScreen = Boolean(next.skipSplashScreen);
+  if (typeof next.bgOpacity !== "number") next.bgOpacity = DEFAULT_SETTINGS.bgOpacity;
+  return next;
+}
+
+const boot = window.electronAPI.bootstrap;
+
+const [settings, setSettingsStore] = createStore<AppSettings>(normalizeSettings(boot.settings, boot.systemUsername));
+const [appDatabasePath, setAppDatabasePath] = createSignal(boot.appDatabasePath || boot.settings?.appDatabasePath || "");
+
+export { settings, appDatabasePath };
+
+// ---------------------------------------------------------------------------
+// Debounced persistence: rapid changes (e.g. opacity slider) collapse into one write.
+// ---------------------------------------------------------------------------
+let pending: Partial<AppSettings> = {};
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+function flushSave() {
+  saveTimer = undefined;
+  const patch = pending;
+  pending = {};
+  if (Object.keys(patch).length === 0) return;
+  window.electronAPI.saveSettings({ ...settings, ...patch }).catch((err) => console.error("Failed to save settings:", err));
+}
+
+export function updateSetting<K extends keyof AppSettings>(key: K, value: AppSettings[K], persist = true) {
+  setSettingsStore(key, value as any);
+  if (!persist) return;
+  pending[key] = value;
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, SAVE_DEBOUNCE_MS);
+}
+
+// Make sure a pending write isn't lost when the window closes.
+window.addEventListener("beforeunload", () => {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    flushSave();
+  }
+});
+
+/** Replace all settings (used after switching profiles). Does not persist. */
+export function applyLoadedSettings(loaded: LoadedSettings | null | undefined, fallbackName = boot.systemUsername) {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    flushSave();
+  }
+  setSettingsStore(normalizeSettings(loaded, fallbackName));
+  if (loaded?.appDatabasePath) setAppDatabasePath(loaded.appDatabasePath);
+}
+
+export function openDatabaseFolder() {
+  return window.electronAPI.openDatabaseFolder();
+}
+
+/** Applies the theme class to <html>. Call inside a reactive scope (e.g. createEffect in App). */
+export function applyThemeClass() {
+  const root = document.documentElement;
+  root.className = `dark theme-${settings.theme}`;
+}

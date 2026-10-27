@@ -1,0 +1,811 @@
+import { createSignal, createMemo, For, Show } from "solid-js";
+import { A } from "@solidjs/router";
+import {
+  settings,
+  updateSetting,
+  ALL_THEMES,
+  openDatabaseFolder,
+} from "@/stores/settings";
+import {
+  books,
+  saveBooksBatch,
+  deleteBooksBatch,
+  dataPath,
+  openDataFolder,
+  switchLibraryFile,
+  fileName,
+} from "@/stores/books";
+import { activeProfile } from "@/stores/profiles";
+import { toast } from "@/stores/toast";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/basic";
+import { Input, Label } from "@/components/ui/basic";
+import { Switch, Slider, Select, Avatar } from "@/components/ui/controls";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/overlays";
+import { HERO_PATTERNS } from "@/lib/hero-patterns";
+import { fictionGenres, nonFictionGenres, romanceTropes, subGenreMapping } from "@/lib/data";
+import type { Book, BookStatus, BookFormat } from "@shared/types";
+import {
+  Check,
+  Download,
+  Upload,
+  FolderOpen,
+  FolderSync,
+  Camera,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Database,
+  Users,
+} from "lucide-solid";
+import { cn } from "@/lib/utils";
+
+const THEMES_LIST = [
+  { id: "red", name: "Red", color: "hsl(355, 85%, 55%)" },
+  { id: "pink", name: "Pink", color: "hsl(330, 80%, 60%)" },
+  { id: "fuchsia", name: "Fuchsia", color: "hsl(290, 75%, 55%)" },
+  { id: "purple", name: "Purple", color: "hsl(270, 70%, 60%)" },
+  { id: "violet", name: "Violet", color: "hsl(255, 65%, 62%)" },
+  { id: "indigo", name: "Indigo (Default)", color: "hsl(235, 70%, 60%)" },
+  { id: "blue", name: "Blue", color: "hsl(210, 80%, 55%)" },
+  { id: "azure", name: "Azure", color: "hsl(195, 85%, 50%)" },
+  { id: "cyan", name: "Cyan", color: "hsl(185, 85%, 45%)" },
+  { id: "jade", name: "Jade", color: "hsl(165, 75%, 40%)" },
+  { id: "green", name: "Green", color: "hsl(140, 65%, 45%)" },
+  { id: "lime", name: "Lime", color: "hsl(90, 75%, 45%)" },
+  { id: "yellow", name: "Yellow", color: "hsl(45, 90%, 50%)" },
+  { id: "amber", name: "Amber", color: "hsl(35, 90%, 50%)" },
+  { id: "pumpkin", name: "Pumpkin", color: "hsl(25, 90%, 50%)" },
+  { id: "orange", name: "Orange", color: "hsl(15, 90%, 55%)" },
+  { id: "sand", name: "Sand", color: "hsl(35, 25%, 55%)" },
+  { id: "grey", name: "Grey", color: "hsl(210, 10%, 55%)" },
+  { id: "zinc", name: "Zinc", color: "hsl(240, 5%, 55%)" },
+  { id: "slate", name: "Slate", color: "hsl(215, 20%, 55%)" },
+];
+
+export default function SettingsPage() {
+  let photoInputRef: HTMLInputElement | undefined;
+  let fileInputRef: HTMLInputElement | undefined;
+
+  const [duplicatesToDelete, setDuplicatesToDelete] = createSignal<Book[]>([]);
+  const [duplicateDialogOpen, setDuplicateDialogOpen] = createSignal(false);
+
+  // Photo upload and canvas resize
+  const handlePhotoUpload = (e: Event) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast({
+        title: "Invalid File",
+        description: "Please select an image file (.png, .jpg, .webp).",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const result = event.target?.result as string;
+      if (!result) return;
+
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 512;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL("image/jpeg", 0.9);
+            updateSetting("profilePhoto", compressed);
+            toast({
+              title: "Profile Photo Saved",
+              description: "Photo encoded and saved to your application database.",
+            });
+            return;
+          }
+        }
+        updateSetting("profilePhoto", result);
+        toast({
+          title: "Profile Photo Saved",
+          description: "Photo encoded and saved to your application database.",
+        });
+      };
+      img.onerror = () => {
+        updateSetting("profilePhoto", result);
+      };
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+    input.value = "";
+  };
+
+  const handleRemovePhoto = () => {
+    updateSetting("profilePhoto", null);
+    toast({
+      title: "Profile Photo Removed",
+      description: "Reverted to the default icon in your application database.",
+    });
+  };
+
+  // Pattern navigation
+  const handlePrevPattern = () => {
+    const cur = settings.pattern;
+    const idx = HERO_PATTERNS.findIndex((p) => p.id === cur);
+    const prev = (idx - 1 + HERO_PATTERNS.length) % HERO_PATTERNS.length;
+    updateSetting("pattern", HERO_PATTERNS[prev].id);
+  };
+
+  const handleNextPattern = () => {
+    const cur = settings.pattern;
+    const idx = HERO_PATTERNS.findIndex((p) => p.id === cur);
+    const next = (idx + 1) % HERO_PATTERNS.length;
+    updateSetting("pattern", HERO_PATTERNS[next].id);
+  };
+
+  // Half-star toggle: auto-round down if turning off
+  const handleHalfStarToggle = async (allow: boolean) => {
+    updateSetting("allowHalfStars", allow);
+    if (!allow) {
+      const list = books();
+      const needsUpdate = list.filter((b) => b.rating && b.rating % 1 !== 0);
+      if (needsUpdate.length > 0) {
+        toast({
+          title: "Updating ratings...",
+          description: `Converting ratings for ${needsUpdate.length} books to whole numbers.`,
+        });
+        const updated = needsUpdate.map((b) => {
+          let r = Math.floor(b.rating || 0);
+          if (b.rating === 0.5) r = 1;
+          return { ...b, rating: r };
+        });
+        await saveBooksBatch(updated);
+        toast({
+          title: "Ratings Updated",
+          description: "All half-star ratings have been rounded down.",
+        });
+      }
+    }
+  };
+
+  // Export
+  const handleExport = async () => {
+    const list = books();
+    if (list.length === 0) {
+      toast({
+        title: "No Data",
+        description: "There are no books in your library to export.",
+        variant: "destructive",
+      });
+      return;
+    }
+    const res = await window.electronAPI.exportBooks(list);
+    if (res.success && res.filePath) {
+      toast({
+        title: "Export Successful",
+        description: `Saved to ${res.filePath}`,
+      });
+    }
+  };
+
+  // Import
+  const normalizeStatus = (status: any): BookStatus => {
+    const s = String(status).toLowerCase();
+    if (s === "read") return "Finished";
+    if (s === "reading") return "Reading";
+    if (s === "tbr" || s === "to-read") return "TBR";
+    if (s === "dnf" || s === "did not finish") return "DNF";
+    const valid: BookStatus[] = ["TBR", "Reading", "Finished", "DNF"];
+    return valid.includes(status) ? status : "TBR";
+  };
+
+  const normalizeFormat = (format: any): BookFormat | undefined => {
+    const valid: BookFormat[] = ["Physical", "E-book", "Audiobook"];
+    return valid.includes(format) ? format : undefined;
+  };
+
+  const processImportData = async (raw: any) => {
+    const items: any[] = Array.isArray(raw) ? raw : [raw];
+    if (items.length === 0) throw new Error("No valid books found.");
+
+    let importedCount = 0;
+    let skippedCount = 0;
+    const toSave: Book[] = [];
+
+    for (const item of items) {
+      if (!item.title || !item.author) {
+        skippedCount++;
+        continue;
+      }
+      try {
+        const category: "Fiction" | "Non-Fiction" =
+          item.category === "Non-Fiction" ? "Non-Fiction" : "Fiction";
+        const validGenres = category === "Fiction" ? fictionGenres : nonFictionGenres;
+        const importedGenres = Array.isArray(item.genre)
+          ? item.genre.filter((g: any) => validGenres.includes(g))
+          : [];
+        const validSubGenres = importedGenres.flatMap((g: string) => subGenreMapping[g] || []);
+        const importedSubGenres = Array.isArray(item.subGenres)
+          ? item.subGenres.filter((sg: any) => validSubGenres.includes(sg))
+          : [];
+        const importedTropes = Array.isArray(item.romanceTropes)
+          ? item.romanceTropes.filter((t: any) => romanceTropes.includes(t))
+          : [];
+
+        const newBook: Book = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
+          title: String(item.title).replace(/[<>]/g, "").trim(),
+          author: String(item.author).replace(/[<>]/g, "").trim(),
+          status: normalizeStatus(item.status),
+          category,
+          series: item.series ? String(item.series).replace(/[<>]/g, "").trim() : undefined,
+          seriesOrder: typeof item.seriesOrder === "number" ? item.seriesOrder : 0,
+          genre: importedGenres,
+          subGenres: importedSubGenres,
+          romanceTropes: importedTropes,
+          tags: Array.isArray(item.tags)
+            ? item.tags.map((t: any) => String(t).replace(/[<>]/g, "").trim()).filter(Boolean)
+            : [],
+          format: normalizeFormat(item.format),
+          pages: typeof item.pages === "number" ? item.pages : 0,
+          finishYear: typeof item.finishYear === "number" ? item.finishYear : undefined,
+          finishMonth:
+            typeof item.finishMonth === "number" && item.finishMonth >= 1 && item.finishMonth <= 12
+              ? item.finishMonth
+              : undefined,
+          rating: typeof item.rating === "number" ? item.rating : 0,
+          spiceRating: typeof item.spiceRating === "number" ? item.spiceRating : 0,
+          review: item.review ? String(item.review).replace(/[<>]/g, "") : undefined,
+        };
+
+        toSave.push(newBook);
+        importedCount++;
+      } catch {
+        skippedCount++;
+      }
+    }
+
+    if (toSave.length > 0) {
+      await saveBooksBatch(toSave);
+    }
+    toast({
+      title: "Import Complete",
+      description: `Successfully imported ${importedCount} books. Skipped ${skippedCount} entries.`,
+    });
+  };
+
+  const handleImportClick = async () => {
+    try {
+      const data = await window.electronAPI.importBooks();
+      if (data) await processImportData(data);
+    } catch (err: any) {
+      toast({
+        title: "Import Error",
+        description: err instanceof Error ? err.message : "Failed to import books.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Find duplicates
+  const getBookScore = (b: Book): number => {
+    let score = 0;
+    if (b.status && b.status !== "TBR") score += 10;
+    if (b.rating && b.rating > 0) score += 5;
+    if (b.spiceRating && b.spiceRating > 0) score += 2;
+    if (b.review && b.review.length > 0) score += b.review.length / 50;
+    if (b.pages && b.pages > 0) score += 1;
+    if (b.format) score += 1;
+    if (b.series) score += 1;
+    if (b.genre && b.genre.length > 0) score += 1;
+    if (b.tags && b.tags.length > 0) score += 1;
+    return score;
+  };
+
+  const findDuplicates = () => {
+    const list = books();
+    const map = new Map<string, Book[]>();
+
+    for (const b of list) {
+      const key = `${b.title.toLowerCase().trim()}|${b.author.toLowerCase().trim()}`;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(b);
+    }
+
+    const toDelete: Book[] = [];
+    map.forEach((group) => {
+      if (group.length > 1) {
+        group.sort((a, b) => getBookScore(b) - getBookScore(a));
+        toDelete.push(...group.slice(1));
+      }
+    });
+
+    if (toDelete.length === 0) {
+      toast({ title: "No Duplicates Found", description: "Your library is clean!" });
+    } else {
+      setDuplicatesToDelete(toDelete);
+      setDuplicateDialogOpen(true);
+    }
+  };
+
+  const handleConfirmDeleteDuplicates = async () => {
+    const ids = duplicatesToDelete().map((b) => b.id);
+    await deleteBooksBatch(ids);
+    toast({
+      title: "Duplicates Removed",
+      description: `Successfully removed ${ids.length} duplicate book entries.`,
+    });
+    setDuplicateDialogOpen(false);
+    setDuplicatesToDelete([]);
+  };
+
+  return (
+    <div class="flex flex-col gap-6">
+      <div>
+        <h1 class="font-headline text-3xl font-bold tracking-tight">User Preferences</h1>
+        <p class="text-muted-foreground text-sm">
+          Customize your BulletBook desktop reading experience.
+        </p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        {/* Appearance Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle class="font-headline text-lg">Appearance</CardTitle>
+            <CardDescription class="text-xs">
+              Color themes, background patterns, and opacity.
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="space-y-5">
+            {/* App Color Scheme */}
+            <div class="space-y-2">
+              <Label class="text-xs font-semibold">App Color Scheme</Label>
+              <div class="grid grid-cols-5 sm:grid-cols-10 gap-2 pt-1">
+                <For each={THEMES_LIST}>
+                  {(t) => {
+                    const isSelected = () => settings.theme === t.id;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => updateSetting("theme", t.id)}
+                        class={cn(
+                          "relative flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all cursor-pointer hover:scale-110",
+                          isSelected() ? "border-foreground scale-110 shadow-md ring-2 ring-primary/40" : "border-transparent"
+                        )}
+                        style={{ "background-color": t.color }}
+                        title={t.name}
+                      >
+                        <Show when={isSelected()}>
+                          <Check class="h-4 w-4 text-white stroke-[3] drop-shadow" />
+                        </Show>
+                      </button>
+                    );
+                  }}
+                </For>
+              </div>
+            </div>
+
+            {/* Background Texture Pattern */}
+            <div class="space-y-2 pt-2 border-t">
+              <div class="flex items-center justify-between">
+                <Label class="text-xs font-semibold">Background Texture Pattern</Label>
+                <div class="flex items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    class="h-7 w-7"
+                    onClick={handlePrevPattern}
+                    title="Previous Pattern"
+                  >
+                    <ChevronLeft class="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    class="h-7 w-7"
+                    onClick={handleNextPattern}
+                    title="Next Pattern"
+                  >
+                    <ChevronRight class="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+
+              <Select
+                options={HERO_PATTERNS.map((p) => ({ value: p.id, label: p.name }))}
+                value={settings.pattern}
+                onChange={(val) => updateSetting("pattern", val)}
+              />
+            </div>
+
+            {/* Background Color Theme */}
+            <div class="space-y-2 pt-2 border-t">
+              <Label class="text-xs font-semibold">Background Color Theme</Label>
+              <Select
+                options={THEMES_LIST.map((t) => ({ value: t.id, label: t.name }))}
+                value={settings.backgroundTheme}
+                onChange={(val) => updateSetting("backgroundTheme", val)}
+                renderOption={(opt) => {
+                  const themeItem = THEMES_LIST.find((t) => t.id === opt.value);
+                  return (
+                    <div class="flex items-center gap-2">
+                      <span
+                        class="h-3.5 w-3.5 rounded-full inline-block border"
+                        style={{ "background-color": themeItem?.color || "#fff" }}
+                      />
+                      <span>{opt.label}</span>
+                    </div>
+                  );
+                }}
+              />
+            </div>
+
+            {/* Background Opacity */}
+            <div class="space-y-2 pt-2 border-t">
+              <div class="flex items-center justify-between text-xs">
+                <Label class="font-semibold">Background Opacity</Label>
+                <span class="font-mono text-muted-foreground">{settings.bgOpacity ?? 15}%</span>
+              </div>
+              <Slider
+                value={settings.bgOpacity ?? 15}
+                min={5}
+                max={25}
+                step={1}
+                onChange={(val) => updateSetting("bgOpacity", val, true)}
+              />
+            </div>
+
+            {/* Show Background Toggle */}
+            <div class="flex items-center justify-between pt-2 border-t">
+              <Label class="text-xs font-semibold">Show Dynamic Background</Label>
+              <Switch
+                checked={settings.showBackground}
+                onChange={(val) => updateSetting("showBackground", val)}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Table Display Settings Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle class="font-headline text-lg">Table Display Settings</CardTitle>
+            <CardDescription class="text-xs">
+              Configure optional columns and behaviors in your library table.
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <Label class="text-xs font-semibold">Display Pages Column</Label>
+                <p class="text-[11px] text-muted-foreground">Show book page count in table</p>
+              </div>
+              <Switch
+                checked={settings.displayPages}
+                onChange={(val) => updateSetting("displayPages", val)}
+              />
+            </div>
+
+            <div class="flex items-center justify-between border-t pt-3">
+              <div>
+                <Label class="text-xs font-semibold">Display Format Column</Label>
+                <p class="text-[11px] text-muted-foreground">Show Physical / E-book / Audiobook</p>
+              </div>
+              <Switch
+                checked={settings.displayFormat}
+                onChange={(val) => updateSetting("displayFormat", val)}
+              />
+            </div>
+
+            <div class="flex items-center justify-between border-t pt-3">
+              <div>
+                <Label class="text-xs font-semibold">Use Series Headers</Label>
+                <p class="text-[11px] text-muted-foreground">Group books by series in expandable rows</p>
+              </div>
+              <Switch
+                checked={settings.useSeriesHeaders}
+                onChange={(val) => updateSetting("useSeriesHeaders", val)}
+              />
+            </div>
+
+            <div class="flex items-center justify-between border-t pt-3">
+              <div>
+                <Label class="text-xs font-semibold">Display Entry Completeness</Label>
+                <p class="text-[11px] text-muted-foreground">Show green/yellow completeness checkmarks</p>
+              </div>
+              <Switch
+                checked={settings.displayEntryCompleteness}
+                onChange={(val) => updateSetting("displayEntryCompleteness", val)}
+              />
+            </div>
+
+            <div class="flex items-center justify-between border-t pt-3">
+              <div>
+                <Label class="text-xs font-semibold">Track Finished Month</Label>
+                <p class="text-[11px] text-muted-foreground">Include month along with year finished</p>
+              </div>
+              <Switch
+                checked={settings.trackFinishedMonth}
+                onChange={(val) => updateSetting("trackFinishedMonth", val)}
+              />
+            </div>
+
+            <div class="flex items-center justify-between border-t pt-3">
+              <div>
+                <Label class="text-xs font-semibold">Show Spice Rating</Label>
+                <p class="text-[11px] text-muted-foreground">Enable 🌶 ratings in modal and table</p>
+              </div>
+              <Switch
+                checked={settings.showSpiceRating}
+                onChange={(val) => updateSetting("showSpiceRating", val)}
+              />
+            </div>
+
+            <div class="flex items-center justify-between border-t pt-3">
+              <div>
+                <Label class="text-xs font-semibold">Show Romance Tropes</Label>
+                <p class="text-[11px] text-muted-foreground">Enable romance trope tagging</p>
+              </div>
+              <Switch
+                checked={settings.showRomanceTropes}
+                onChange={(val) => updateSetting("showRomanceTropes", val)}
+              />
+            </div>
+
+            <div class="flex items-center justify-between border-t pt-3">
+              <div>
+                <Label class="text-xs font-semibold">Allow Half Stars</Label>
+                <p class="text-[11px] text-muted-foreground">Allow .5 rating increments (rounds down when disabled)</p>
+              </div>
+              <Switch
+                checked={settings.allowHalfStars}
+                onChange={handleHalfStarToggle}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* User Profile & Startup Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle class="font-headline text-lg">User Profile &amp; Startup</CardTitle>
+            <CardDescription class="text-xs">
+              Active profile details and startup preferences.
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            {/* Photo & Display Name */}
+            <div class="flex items-center gap-4">
+              <div class="relative group">
+                <Avatar
+                  src={settings.profilePhoto}
+                  alt={settings.username}
+                  fallback={settings.username?.charAt(0).toUpperCase() || "U"}
+                  class="h-16 w-16 border-2 border-border shadow-sm"
+                  fallbackClass="bg-primary/20 text-primary text-xl font-bold font-headline"
+                />
+                <button
+                  type="button"
+                  onClick={() => photoInputRef?.click()}
+                  class="absolute inset-0 flex items-center justify-center bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white"
+                  title="Upload Photo"
+                >
+                  <Camera class="h-5 w-5" />
+                </button>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  onChange={handlePhotoUpload}
+                />
+              </div>
+
+              <div class="flex-1 space-y-1">
+                <Label class="text-xs">Display Name</Label>
+                <Input
+                  value={settings.username}
+                  onInput={(e) => updateSetting("username", e.currentTarget.value)}
+                  placeholder="Reader"
+                  class="h-8 text-xs"
+                />
+                <Show when={settings.profilePhoto}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleRemovePhoto}
+                    class="h-6 text-[11px] text-destructive hover:text-destructive px-1"
+                  >
+                    Remove Photo
+                  </Button>
+                </Show>
+              </div>
+            </div>
+
+            {/* Skip Splash Screen */}
+            <div class="flex items-center justify-between border-t pt-3">
+              <div>
+                <Label class="text-xs font-semibold">Skip Splash Screen</Label>
+                <p class="text-[11px] text-muted-foreground">
+                  Load last active profile directly into Library on launch
+                </p>
+              </div>
+              <Switch
+                checked={settings.skipSplashScreen}
+                onChange={(val) => updateSetting("skipSplashScreen", val)}
+              />
+            </div>
+
+            {/* Profile Management Link */}
+            <div class="border-t pt-3 flex items-center justify-between">
+              <div>
+                <Label class="text-xs font-semibold">Switch or Add Profiles</Label>
+                <p class="text-[11px] text-muted-foreground">
+                  Active profile: <span class="font-mono text-foreground font-semibold">{activeProfile()?.username}</span>
+                </p>
+              </div>
+              <A href="/?force=true">
+                <Button variant="outline" size="sm" class="h-8 text-xs gap-1.5">
+                  <Users class="h-3.5 w-3.5" /> Profiles
+                </Button>
+              </A>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Data & Storage Management Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle class="font-headline text-lg">Data &amp; Storage</CardTitle>
+            <CardDescription class="text-xs">
+              Local JSON storage, file switching, and backups.
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            {/* Active Book File */}
+            <div class="space-y-1.5">
+              <Label class="text-xs font-semibold">Active Book Data File</Label>
+              <div class="flex items-center gap-2">
+                <Input
+                  value={dataPath()}
+                  readOnly
+                  class="h-8 text-xs font-mono text-muted-foreground bg-muted/30"
+                  title={dataPath()}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={openDataFolder}
+                  class="h-8 text-xs shrink-0 gap-1"
+                  title="Show file in folder"
+                >
+                  <FolderOpen class="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={switchLibraryFile}
+                  class="h-8 text-xs shrink-0 gap-1"
+                  title="Switch or open another JSON file"
+                >
+                  <FolderSync class="h-3.5 w-3.5 text-primary" /> Switch
+                </Button>
+              </div>
+            </div>
+
+            {/* Application Database File */}
+            <div class="space-y-1.5 border-t pt-3">
+              <Label class="text-xs font-semibold">Application Database</Label>
+              <div class="flex items-center gap-2">
+                <Input
+                  value={activeProfile()?.appDatabasePath || "Local JSON Database"}
+                  readOnly
+                  class="h-8 text-xs font-mono text-muted-foreground bg-muted/30"
+                  title={activeProfile()?.appDatabasePath}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={openDatabaseFolder}
+                  class="h-8 text-xs shrink-0 gap-1"
+                  title="Open folder"
+                >
+                  <FolderOpen class="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Export & Import */}
+            <div class="border-t pt-3 flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExport}
+                class="flex-1 h-8 text-xs gap-1.5"
+              >
+                <Download class="h-3.5 w-3.5" /> Export JSON
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleImportClick}
+                class="flex-1 h-8 text-xs gap-1.5"
+              >
+                <Upload class="h-3.5 w-3.5" /> Import JSON
+              </Button>
+            </div>
+
+            {/* Duplicate Cleaner */}
+            <div class="border-t pt-3 flex items-center justify-between">
+              <div>
+                <Label class="text-xs font-semibold">Deduplicate Library</Label>
+                <p class="text-[11px] text-muted-foreground">Find and remove duplicate title/author pairs</p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={findDuplicates}
+                class="h-8 text-xs gap-1 text-destructive hover:text-destructive"
+              >
+                <Trash2 class="h-3.5 w-3.5" /> Clean Duplicates
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Duplicate Removal Confirmation Dialog */}
+      <AlertDialog open={duplicateDialogOpen()} onOpenChange={setDuplicateDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove Duplicate Books?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Found {duplicatesToDelete().length} lower-scored duplicate entries. The copy with the most details (rating, review, pages) will be kept.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDeleteDuplicates} destructive>
+              Remove {duplicatesToDelete().length} Duplicates
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
