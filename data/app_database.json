@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "user": {
+    "name": "Reader",
+    "photo": null
+  },
+  "settings": {
+    "theme": "indigo",
+    "backgroundTheme": "indigo",
+    "pattern": "texture",
+    "bgOpacity": 15,
+    "showBackground": true,
+    "showSpiceRating": true,
+    "showRomanceTropes": false,
+    "displayPages": true,
+    "displayFormat": true,
+    "useSeriesHeaders": true,
+    "displayEntryCompleteness": true,
+    "trackFinishedMonth": false,
+    "allowHalfStars": false,
+    "skipSplashScreen": false
+  },
+  "files": {},
+  "updatedAt": "2026-10-25T17:40:00.000Z"
+}

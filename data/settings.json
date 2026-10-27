@@ -1,0 +1,15 @@
+{
+  "theme": "indigo",
+  "backgroundTheme": "indigo",
+  "pattern": "texture",
+  "bgOpacity": 15,
+  "showBackground": true,
+  "showSpiceRating": true,
+  "showRomanceTropes": false,
+  "displayPages": true,
+  "displayFormat": true,
+  "useSeriesHeaders": true,
+  "displayEntryCompleteness": true,
+  "trackFinishedMonth": false,
+  "allowHalfStars": false
+}
