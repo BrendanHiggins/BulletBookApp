@@ -7,9 +7,11 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "start": "electron-vite preview",
+    "start": "electron out-electron/main/index.js",
+    "preview": "electron-vite preview",
     "electron": "electron out-electron/main/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
     "generate:icons": "bun scripts/generate-icons.js"
   },
   "dependencies": {

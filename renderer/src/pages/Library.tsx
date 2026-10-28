@@ -232,6 +232,24 @@ export default function LibraryPage() {
     }
   };
 
+  function sortRows(list: Book[]): Book[] {
+    const col = sortCol();
+    const dir = sortDir() === "asc" ? 1 : -1;
+
+    return [...list].sort((a, b) => {
+      let valA: any = a[col];
+      let valB: any = b[col];
+
+      if (col === "finishYear") {
+        valA = a.finishYear ? a.finishYear * 100 + (a.finishMonth || 0) : -1;
+        valB = b.finishYear ? b.finishYear * 100 + (b.finishMonth || 0) : -1;
+      } else if (typeof valA === "string") {
+        return valA.localeCompare(valB || "") * dir;
+      }
+      return ((valA ?? 0) - (valB ?? 0)) * dir;
+    });
+  }
+
   // Filter and process rows
   const processedRows = createMemo(() => {
     const term = searchTerm().toLowerCase().trim();
@@ -330,24 +348,6 @@ export default function LibraryPage() {
 
     return sortRows([...seriesHeaders, ...standalones]);
   });
-
-  const sortRows = (list: Book[]): Book[] => {
-    const col = sortCol();
-    const dir = sortDir() === "asc" ? 1 : -1;
-
-    return [...list].sort((a, b) => {
-      let valA: any = a[col];
-      let valB: any = b[col];
-
-      if (col === "finishYear") {
-        valA = a.finishYear ? a.finishYear * 100 + (a.finishMonth || 0) : -1;
-        valB = b.finishYear ? b.finishYear * 100 + (b.finishMonth || 0) : -1;
-      } else if (typeof valA === "string") {
-        return valA.localeCompare(valB || "") * dir;
-      }
-      return ((valA ?? 0) - (valB ?? 0)) * dir;
-    });
-  };
 
   const getRowBorder = (item: Book) => {
     if (item.category === "Fiction") return "border-l-4 border-l-primary";

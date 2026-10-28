@@ -47,19 +47,28 @@ export default function ProfilesPage() {
   const [createError, setCreateError] = createSignal("");
   const [isSubmitting, setIsSubmitting] = createSignal(false);
   const [isSwitching, setIsSwitching] = createSignal(false);
+  const [isRedirecting, setIsRedirecting] = createSignal(false);
 
   // Auto-skip splash screen if user enabled it and did not manually click with ?force=true
   onMount(() => {
     const isForced = location.search.includes("force=true");
     if (settings.skipSplashScreen && !isForced && activeProfile()) {
-      navigate("/library", { replace: true });
+      setIsRedirecting(true);
+        navigate("/library", { replace: true });
     }
   });
 
   const handleSelect = async (profileId: string) => {
-    const res = await selectProfile(profileId);
-    if (res.success) {
-      navigate("/library", { replace: true });
+    setIsRedirecting(true);
+    try {
+      const res = await selectProfile(profileId);
+      if (res.success) {
+        navigate("/library", { replace: true });
+      } else {
+        setIsRedirecting(false);
+      }
+    } catch {
+      setIsRedirecting(false);
     }
   };
 
@@ -99,6 +108,11 @@ export default function ProfilesPage() {
 
   return (
     <div class="relative min-h-screen w-full overflow-hidden bg-background select-none">
+      <Show when={isRedirecting()}>
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm select-none">
+          <BookLoader label="Opening library..." />
+        </div>
+      </Show>
       <div class="absolute inset-0 bg-grid-slate-800/[0.2] [mask-image:linear-gradient(to_bottom,white_20%,transparent_100%)]" />
 
       <div class="container relative z-10 mx-auto flex min-h-screen flex-col items-center justify-center px-4 py-10">
@@ -251,6 +265,20 @@ export default function ProfilesPage() {
                 </button>
               </Show>
             </div>
+
+            {/* Primary Enter Library Action */}
+            <Show when={activeProfile()}>
+              <div class="flex justify-center pt-2">
+                <Button
+                  size="lg"
+                  onClick={() => handleSelect(activeProfile()!.id)}
+                  class="gap-2 px-8 font-semibold shadow-md hover:shadow-lg transition-all"
+                >
+                  <span>Open Library ({activeProfile()?.username})</span>
+                  <ArrowRight class="h-4 w-4" />
+                </Button>
+              </div>
+            </Show>
 
             {/* Skip Splash Option */}
             <div class="flex flex-col items-center gap-2 pt-2">

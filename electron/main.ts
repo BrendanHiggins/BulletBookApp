@@ -16,6 +16,8 @@ import {
 // ---------------------------------------------------------------------------
 // Paths (per-user %APPDATA%/bulletbook — unchanged from the Next.js version)
 // ---------------------------------------------------------------------------
+app.setName("bulletbook");
+app.setPath("userData", join(app.getPath("appData"), "bulletbook"));
 const userDataPath = app.getPath("userData");
 const defaultBooksFilePath = join(userDataPath, "books.json");
 const legacySettingsFilePath = join(userDataPath, "settings.json");
