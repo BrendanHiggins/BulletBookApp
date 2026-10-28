@@ -368,12 +368,12 @@ export default function LibraryPage() {
     <div class="space-y-4">
       {/* Top Controls Toolbar */}
       <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-        <div class="flex-1 flex items-center gap-2 max-w-lg">
+        <div class="flex-1 flex items-center gap-2 max-w-2xl lg:max-w-3xl">
           <div class="relative w-full">
             <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               ref={searchInputRef}
-              placeholder="Search by title, author, series, tag, or sub-genre... (Press / to search)"
+              placeholder="Search..."
               value={searchTerm()}
               onInput={(e) => setSearchTerm(e.currentTarget.value)}
               class="pl-9 h-9 text-xs"
