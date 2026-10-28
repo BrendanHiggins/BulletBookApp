@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import { createStore } from "solid-js/store";
-import { DEFAULT_SETTINGS, type AppSettings, type LoadedSettings } from "@shared/types";
+import { DEFAULT_SETTINGS, type AppSettings, type LoadedSettings, type TextSize } from "@shared/types";
 import { toast } from "./toast";
 import { refreshProfiles } from "./profiles";
 
@@ -10,6 +10,15 @@ export const ALL_THEMES = [
   "sand", "grey", "zinc", "slate",
 ] as const;
 export const DEFAULT_THEME = "indigo";
+
+export const VALID_TEXT_SIZES: readonly TextSize[] = ["small", "default", "large", "xl"] as const;
+
+export function getValidTextSize(raw?: unknown): TextSize {
+  if (typeof raw === "string" && (VALID_TEXT_SIZES as readonly string[]).includes(raw.toLowerCase())) {
+    return raw.toLowerCase() as TextSize;
+  }
+  return "default";
+}
 
 const SAVE_DEBOUNCE_MS = 300;
 
@@ -31,6 +40,7 @@ export function normalizeSettings(loaded: LoadedSettings | null | undefined, fal
   if (loaded.profilePhoto === null) next.profilePhoto = null;
   next.theme = getValidTheme(next.theme);
   next.backgroundTheme = getValidTheme(next.backgroundTheme);
+  next.textSize = getValidTextSize(next.textSize);
   next.skipSplashScreen = Boolean(next.skipSplashScreen);
   if (typeof next.bgOpacity !== "number") next.bgOpacity = DEFAULT_SETTINGS.bgOpacity;
   return next;
@@ -113,5 +123,6 @@ export function openDatabaseFolder() {
 /** Applies the theme class to <html>. Call inside a reactive scope (e.g. createEffect in App). */
 export function applyThemeClass() {
   const root = document.documentElement;
-  root.className = `dark theme-${settings.theme}`;
+  const textSize = getValidTextSize(settings.textSize);
+  root.className = `dark theme-${settings.theme} text-size-${textSize}`;
 }

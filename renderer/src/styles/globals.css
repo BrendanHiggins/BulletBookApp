@@ -322,6 +322,21 @@
   }
 }
 
+/* Text scale modes for accessibility and reading comfort */
+html.text-size-small {
+  font-size: 14.5px;
+}
+html,
+html.text-size-default {
+  font-size: 16.5px;
+}
+html.text-size-large {
+  font-size: 18.5px;
+}
+html.text-size-xl {
+  font-size: 21px;
+}
+
 /* Thin themed scrollbars */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }

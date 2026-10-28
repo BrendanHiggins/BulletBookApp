@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sanitizeUsername, MAX_PROFILES, type Book } from "../shared/types";
+import { sanitizeUsername, MAX_PROFILES, DEFAULT_SETTINGS, type Book } from "../shared/types";
 import { achievements } from "../renderer/src/lib/achievements";
 
 describe("Shared logic", () => {
@@ -12,6 +12,10 @@ describe("Shared logic", () => {
 
   it("enforces maximum profile limit", () => {
     expect(MAX_PROFILES).toBe(6);
+  });
+
+  it("defaults textSize to 'default' scale", () => {
+    expect(DEFAULT_SETTINGS.textSize).toBe("default");
   });
 });
 

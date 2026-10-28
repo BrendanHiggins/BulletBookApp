@@ -4,6 +4,8 @@ export type BookStatus = "TBR" | "Reading" | "Finished" | "DNF";
 
 export type BookFormat = "Physical" | "E-book" | "Audiobook";
 
+export type TextSize = "small" | "default" | "large" | "xl";
+
 export interface Book {
   id: string;
   title: string;
@@ -47,6 +49,7 @@ export interface AppSettings {
   pattern: string;
   bgOpacity: number;
   showBackground: boolean;
+  textSize: TextSize;
   showSpiceRating: boolean;
   showRomanceTropes: boolean;
   displayPages: boolean;
@@ -66,6 +69,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   pattern: "texture",
   bgOpacity: 15,
   showBackground: true,
+  textSize: "default",
   showSpiceRating: true,
   showRomanceTropes: false,
   displayPages: true,

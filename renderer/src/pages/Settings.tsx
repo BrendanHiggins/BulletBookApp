@@ -82,6 +82,13 @@ const THEMES_LIST = [
   { id: "slate", name: "Slate", color: "hsl(215, 20%, 55%)" },
 ];
 
+const TEXT_SIZES = [
+  { id: "small", label: "Small", description: "Compact (previous scale)" },
+  { id: "default", label: "Default", description: "Comfortable (larger scale)" },
+  { id: "large", label: "Large", description: "Spacious & high legibility" },
+  { id: "xl", label: "Extra Large", description: "Maximum accessibility" },
+] as const;
+
 export default function SettingsPage() {
   let photoInputRef: HTMLInputElement | undefined;
   let fileInputRef: HTMLInputElement | undefined;
@@ -395,7 +402,7 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle class="font-headline text-lg">Appearance</CardTitle>
             <CardDescription class="text-xs">
-              Color themes, background patterns, and opacity.
+              Color themes, background patterns, opacity, and text size.
             </CardDescription>
           </CardHeader>
           <CardContent class="space-y-5">
@@ -505,6 +512,50 @@ export default function SettingsPage() {
                 onChange={(val) => updateSetting("showBackground", val)}
               />
             </div>
+
+            {/* Display Text Size */}
+            <div class="space-y-2.5 pt-2 border-t">
+              <div class="flex items-center justify-between">
+                <div>
+                  <Label class="text-xs font-semibold">Display Text Size</Label>
+                  <p class="text-xs text-muted-foreground">Adjust text scale for comfortable reading.</p>
+                </div>
+                <span class="text-xs font-mono font-medium px-2 py-0.5 rounded bg-muted/60 text-muted-foreground uppercase">
+                  {settings.textSize || "default"}
+                </span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <For each={TEXT_SIZES}>
+                  {(item) => {
+                    const isSelected = () => (settings.textSize || "default") === item.id;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => updateSetting("textSize", item.id)}
+                        class={cn(
+                          "flex flex-col items-start p-2.5 rounded-lg border text-left transition-all cursor-pointer relative",
+                          isSelected()
+                            ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary"
+                            : "border-border bg-card/60 hover:bg-muted/40 text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        <div class="flex items-center justify-between w-full">
+                          <span class="text-sm font-semibold">{item.label}</span>
+                          <Show when={isSelected()}>
+                            <Check class="h-3.5 w-3.5 text-primary stroke-[2.5]" />
+                          </Show>
+                        </div>
+                        <span class="text-xs text-muted-foreground mt-0.5 leading-tight">{item.description}</span>
+                      </button>
+                    );
+                  }}
+                </For>
+              </div>
+              <div class="rounded-md border bg-muted/20 px-3 py-2 flex items-center justify-between text-xs">
+                <span class="truncate italic">Preview: "A reader lives a thousand lives before he dies."</span>
+                <span class="text-muted-foreground shrink-0 ml-2">Scales app & tables</span>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
@@ -520,7 +571,7 @@ export default function SettingsPage() {
             <div class="flex items-center justify-between">
               <div>
                 <Label class="text-xs font-semibold">Display Pages Column</Label>
-                <p class="text-[11px] text-muted-foreground">Show book page count in table</p>
+                <p class="text-xs text-muted-foreground">Show book page count in table</p>
               </div>
               <Switch
                 checked={settings.displayPages}
@@ -531,7 +582,7 @@ export default function SettingsPage() {
             <div class="flex items-center justify-between border-t pt-3">
               <div>
                 <Label class="text-xs font-semibold">Display Format Column</Label>
-                <p class="text-[11px] text-muted-foreground">Show Physical / E-book / Audiobook</p>
+                <p class="text-xs text-muted-foreground">Show Physical / E-book / Audiobook</p>
               </div>
               <Switch
                 checked={settings.displayFormat}
@@ -542,7 +593,7 @@ export default function SettingsPage() {
             <div class="flex items-center justify-between border-t pt-3">
               <div>
                 <Label class="text-xs font-semibold">Use Series Headers</Label>
-                <p class="text-[11px] text-muted-foreground">Group books by series in expandable rows</p>
+                <p class="text-xs text-muted-foreground">Group books by series in expandable rows</p>
               </div>
               <Switch
                 checked={settings.useSeriesHeaders}
@@ -553,7 +604,7 @@ export default function SettingsPage() {
             <div class="flex items-center justify-between border-t pt-3">
               <div>
                 <Label class="text-xs font-semibold">Display Entry Completeness</Label>
-                <p class="text-[11px] text-muted-foreground">Show green/yellow completeness checkmarks</p>
+                <p class="text-xs text-muted-foreground">Show green/yellow completeness checkmarks</p>
               </div>
               <Switch
                 checked={settings.displayEntryCompleteness}
@@ -564,7 +615,7 @@ export default function SettingsPage() {
             <div class="flex items-center justify-between border-t pt-3">
               <div>
                 <Label class="text-xs font-semibold">Track Finished Month</Label>
-                <p class="text-[11px] text-muted-foreground">Include month along with year finished</p>
+                <p class="text-xs text-muted-foreground">Include month along with year finished</p>
               </div>
               <Switch
                 checked={settings.trackFinishedMonth}
@@ -575,7 +626,7 @@ export default function SettingsPage() {
             <div class="flex items-center justify-between border-t pt-3">
               <div>
                 <Label class="text-xs font-semibold">Show Spice Rating</Label>
-                <p class="text-[11px] text-muted-foreground">Enable 🌶 ratings in modal and table</p>
+                <p class="text-xs text-muted-foreground">Enable 🌶 ratings in modal and table</p>
               </div>
               <Switch
                 checked={settings.showSpiceRating}
@@ -586,7 +637,7 @@ export default function SettingsPage() {
             <div class="flex items-center justify-between border-t pt-3">
               <div>
                 <Label class="text-xs font-semibold">Show Romance Tropes</Label>
-                <p class="text-[11px] text-muted-foreground">Enable romance trope tagging</p>
+                <p class="text-xs text-muted-foreground">Enable romance trope tagging</p>
               </div>
               <Switch
                 checked={settings.showRomanceTropes}
@@ -597,7 +648,7 @@ export default function SettingsPage() {
             <div class="flex items-center justify-between border-t pt-3">
               <div>
                 <Label class="text-xs font-semibold">Allow Half Stars</Label>
-                <p class="text-[11px] text-muted-foreground">Allow .5 rating increments (rounds down when disabled)</p>
+                <p class="text-xs text-muted-foreground">Allow .5 rating increments (rounds down when disabled)</p>
               </div>
               <Switch
                 checked={settings.allowHalfStars}
@@ -669,7 +720,7 @@ export default function SettingsPage() {
             <div class="flex items-center justify-between border-t pt-3">
               <div>
                 <Label class="text-xs font-semibold">Skip Splash Screen</Label>
-                <p class="text-[11px] text-muted-foreground">
+                <p class="text-xs text-muted-foreground">
                   Load last active profile directly into Library on launch
                 </p>
               </div>
@@ -683,7 +734,7 @@ export default function SettingsPage() {
             <div class="border-t pt-3 flex items-center justify-between">
               <div>
                 <Label class="text-xs font-semibold">Switch or Add Profiles</Label>
-                <p class="text-[11px] text-muted-foreground">
+                <p class="text-xs text-muted-foreground">
                   Active profile: <span class="font-mono text-foreground font-semibold">{activeProfile()?.username}</span>
                 </p>
               </div>
@@ -801,7 +852,7 @@ export default function SettingsPage() {
             <div class="border-t pt-3 flex items-center justify-between">
               <div>
                 <Label class="text-xs font-semibold">Deduplicate Library</Label>
-                <p class="text-[11px] text-muted-foreground">Find and remove duplicate title/author pairs</p>
+                <p class="text-xs text-muted-foreground">Find and remove duplicate title/author pairs</p>
               </div>
               <Button
                 type="button"
@@ -831,35 +882,35 @@ export default function SettingsPage() {
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 font-mono text-xs">
               <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
                 <span class="text-muted-foreground font-sans text-xs">Add Book</span>
-                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+N</kbd>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">Ctrl+N</kbd>
               </div>
               <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
                 <span class="text-muted-foreground font-sans text-xs">Search</span>
-                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+F / /</kbd>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">Ctrl+F / /</kbd>
               </div>
               <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
                 <span class="text-muted-foreground font-sans text-xs">Switch File</span>
-                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+O</kbd>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">Ctrl+O</kbd>
               </div>
               <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
                 <span class="text-muted-foreground font-sans text-xs">Settings</span>
-                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+,</kbd>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">Ctrl+,</kbd>
               </div>
               <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
                 <span class="text-muted-foreground font-sans text-xs">Library View</span>
-                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+1</kbd>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">Ctrl+1</kbd>
               </div>
               <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
                 <span class="text-muted-foreground font-sans text-xs">Dashboard</span>
-                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+2</kbd>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">Ctrl+2</kbd>
               </div>
               <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
                 <span class="text-muted-foreground font-sans text-xs">Badges</span>
-                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+3</kbd>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">Ctrl+3</kbd>
               </div>
               <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
                 <span class="text-muted-foreground font-sans text-xs">Close Modal</span>
-                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Esc</kbd>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">Esc</kbd>
               </div>
             </div>
           </CardContent>

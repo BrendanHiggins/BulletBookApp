@@ -902,7 +902,7 @@ export default function LibraryPage() {
                           <div class="flex flex-wrap gap-1 max-w-[200px]">
                             <For each={row.genre || []}>
                               {(g) => (
-                                <Badge variant="secondary" class="text-[11px] px-1.5 py-0">
+                                <Badge variant="secondary" class="text-xs px-1.5 py-0">
                                   {g}
                                 </Badge>
                               )}
@@ -915,7 +915,7 @@ export default function LibraryPage() {
                           <div class="flex flex-wrap gap-1 max-w-[150px]">
                             <For each={row.tags || []}>
                               {(t) => (
-                                <Badge variant="outline" class="text-[11px] px-1.5 py-0">
+                                <Badge variant="outline" class="text-xs px-1.5 py-0">
                                   {t}
                                 </Badge>
                               )}
@@ -931,7 +931,7 @@ export default function LibraryPage() {
                                 {(rt) => (
                                   <Badge
                                     variant="outline"
-                                    class="text-[11px] px-1.5 py-0 bg-pink-500/10 text-pink-300 border-pink-500/30"
+                                    class="text-xs px-1.5 py-0 bg-pink-500/10 text-pink-300 border-pink-500/30"
                                   >
                                     {rt}
                                   </Badge>
@@ -1057,7 +1057,7 @@ export default function LibraryPage() {
                                   variant="outline"
                                   class={cn(
                                     statusColors[subBook.status] || "bg-secondary",
-                                    "text-[10px] px-1.5 py-0"
+                                    "text-xs px-1.5 py-0"
                                   )}
                                 >
                                   {subBook.status}
@@ -1069,7 +1069,7 @@ export default function LibraryPage() {
                                 <div class="flex flex-wrap gap-1 max-w-[180px]">
                                   <For each={subBook.genre || []}>
                                     {(g) => (
-                                      <Badge variant="secondary" class="text-[10px] px-1 py-0">
+                                      <Badge variant="secondary" class="text-xs px-1 py-0">
                                         {g}
                                       </Badge>
                                     )}
@@ -1082,7 +1082,7 @@ export default function LibraryPage() {
                                 <div class="flex flex-wrap gap-1 max-w-[140px]">
                                   <For each={subBook.tags || []}>
                                     {(t) => (
-                                      <Badge variant="outline" class="text-[10px] px-1 py-0">
+                                      <Badge variant="outline" class="text-xs px-1 py-0">
                                         {t}
                                       </Badge>
                                     )}
@@ -1098,7 +1098,7 @@ export default function LibraryPage() {
                                       {(rt) => (
                                         <Badge
                                           variant="outline"
-                                          class="text-[10px] px-1 py-0 bg-pink-500/10 text-pink-300 border-pink-500/30"
+                                          class="text-xs px-1 py-0 bg-pink-500/10 text-pink-300 border-pink-500/30"
                                         >
                                           {rt}
                                         </Badge>
@@ -1110,20 +1110,20 @@ export default function LibraryPage() {
 
                               {/* Pages */}
                               <Show when={settings.displayPages}>
-                                <TableCell class="text-right font-mono text-[11px]">
+                                <TableCell class="text-right font-mono text-xs">
                                   {subBook.pages ? subBook.pages.toLocaleString() : "—"}
                                 </TableCell>
                               </Show>
 
                               {/* Format */}
                               <Show when={settings.displayFormat}>
-                                <TableCell class="text-[11px] text-muted-foreground">
+                                <TableCell class="text-xs text-muted-foreground">
                                   {subBook.format || "—"}
                                 </TableCell>
                               </Show>
 
                               {/* Finished Year */}
-                              <TableCell class="text-[11px] font-mono">
+                              <TableCell class="text-xs font-mono">
                                 <Show
                                   when={subBook.finishYear}
                                   fallback={<span class="text-muted-foreground">—</span>}
