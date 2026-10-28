@@ -40,6 +40,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/overlays";
 import { HERO_PATTERNS } from "@/lib/hero-patterns";
+import { isValidHex } from "@/lib/color";
 import { fictionGenres, nonFictionGenres, romanceTropes, subGenreMapping } from "@/lib/data";
 import type { Book, BookStatus, BookFormat } from "@shared/types";
 import {
@@ -58,6 +59,18 @@ import {
   Loader2,
 } from "lucide-solid";
 import { cn } from "@/lib/utils";
+
+const BASE_THEMES_LIST = [
+  { id: "navy", name: "Midnight Navy (Default)", color: "#070a13", dotBorder: "#3b82f6" },
+  { id: "obsidian", name: "Obsidian (True Black)", color: "#000000", dotBorder: "#71717a" },
+  { id: "slate", name: "Slate Charcoal", color: "#0f172a", dotBorder: "#64748b" },
+  { id: "zinc", name: "Carbon Zinc", color: "#09090b", dotBorder: "#52525b" },
+  { id: "espresso", name: "Warm Espresso", color: "#140e0c", dotBorder: "#a8715a" },
+  { id: "forest", name: "Forest Night", color: "#07110c", dotBorder: "#22c55e" },
+  { id: "plum", name: "Royal Plum", color: "#0f0a17", dotBorder: "#a855f7" },
+  { id: "sepia", name: "Sepia Book (Reader)", color: "#f7f2e7", dotBorder: "#b45309" },
+  { id: "light", name: "Clean Light", color: "#f8fafc", dotBorder: "#94a3b8" },
+] as const;
 
 const THEMES_LIST = [
   { id: "red", name: "Red", color: "hsl(355, 85%, 55%)" },
@@ -402,36 +415,120 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle class="font-headline text-lg">Appearance</CardTitle>
             <CardDescription class="text-xs">
-              Color themes, background patterns, opacity, and text size.
+              Surface atmosphere, accent colors, patterns, and text size.
             </CardDescription>
           </CardHeader>
           <CardContent class="space-y-5">
-            {/* App Color Scheme */}
+            {/* Base Surface Theme */}
             <div class="space-y-2">
-              <Label class="text-xs font-semibold">App Color Scheme</Label>
-              <div class="grid grid-cols-5 sm:grid-cols-10 gap-2 pt-1">
-                <For each={THEMES_LIST}>
-                  {(t) => {
-                    const isSelected = () => settings.theme === t.id;
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => updateSetting("theme", t.id)}
-                        class={cn(
-                          "relative flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all cursor-pointer hover:scale-110",
-                          isSelected() ? "border-foreground scale-110 shadow-md ring-2 ring-primary/40" : "border-transparent"
-                        )}
-                        style={{ "background-color": t.color }}
-                        title={t.name}
-                      >
-                        <Show when={isSelected()}>
-                          <Check class="h-4 w-4 text-white stroke-[3] drop-shadow" />
-                        </Show>
-                      </button>
-                    );
-                  }}
-                </For>
+              <div class="flex items-center justify-between">
+                <Label class="text-xs font-semibold">Base Atmosphere &amp; Surface</Label>
+                <span class="text-xs text-muted-foreground">
+                  {BASE_THEMES_LIST.find((b) => b.id === (settings.baseTheme || "navy"))?.name.split(" ")[0]}
+                </span>
               </div>
+              <Select
+                options={BASE_THEMES_LIST.map((b) => ({ value: b.id, label: b.name }))}
+                value={settings.baseTheme || "navy"}
+                onChange={(val) => updateSetting("baseTheme", val as any)}
+                renderOption={(opt) => {
+                  const item = BASE_THEMES_LIST.find((b) => b.id === opt.value);
+                  return (
+                    <div class="flex items-center gap-2.5">
+                      <span
+                        class="h-3.5 w-3.5 rounded-full inline-block shadow-sm shrink-0"
+                        style={{
+                          "background-color": item?.color || "#070a13",
+                          border: `2px solid ${item?.dotBorder || "#3b82f6"}`,
+                        }}
+                      />
+                      <span>{opt.label}</span>
+                    </div>
+                  );
+                }}
+              />
+            </div>
+
+            {/* App Color Scheme (Accent) */}
+            <div class="space-y-2 pt-2 border-t">
+              <div class="flex items-center justify-between">
+                <Label class="text-xs font-semibold">Accent Color Scheme</Label>
+                <Show when={settings.theme === "custom" || isValidHex(settings.theme)}>
+                  <span class="text-xs font-mono text-primary font-medium">
+                    {settings.customThemeColor || settings.theme}
+                  </span>
+                </Show>
+              </div>
+              <Select
+                options={[
+                  ...THEMES_LIST.map((t) => ({ value: t.id, label: t.name })),
+                  { value: "custom", label: "Custom Accent Color..." },
+                ]}
+                value={settings.theme === "custom" || isValidHex(settings.theme) ? "custom" : settings.theme}
+                onChange={(val) => {
+                  if (val === "custom") {
+                    updateSetting("theme", "custom");
+                    if (!settings.customThemeColor) {
+                      updateSetting("customThemeColor", "#6366f1");
+                    }
+                  } else {
+                    updateSetting("theme", val);
+                  }
+                }}
+                renderOption={(opt) => {
+                  if (opt.value === "custom") {
+                    return (
+                      <div class="flex items-center gap-2">
+                        <span
+                          class="h-3.5 w-3.5 rounded-full inline-block border shadow-sm shrink-0"
+                          style={{ "background-color": settings.customThemeColor || "#6366f1" }}
+                        />
+                        <span class="font-medium text-primary">Custom Accent Color...</span>
+                      </div>
+                    );
+                  }
+                  const themeItem = THEMES_LIST.find((t) => t.id === opt.value);
+                  return (
+                    <div class="flex items-center gap-2">
+                      <span
+                        class="h-3.5 w-3.5 rounded-full inline-block border shrink-0"
+                        style={{ "background-color": themeItem?.color || "#fff" }}
+                      />
+                      <span>{opt.label}</span>
+                    </div>
+                  );
+                }}
+              />
+
+              {/* Custom Accent Color Picker Row */}
+              <Show when={settings.theme === "custom" || isValidHex(settings.theme)}>
+                <div class="flex items-center gap-2.5 pt-1.5 p-2 rounded-md border bg-muted/20">
+                  <input
+                    type="color"
+                    value={settings.customThemeColor || "#6366f1"}
+                    onInput={(e) => {
+                      const hex = e.currentTarget.value;
+                      updateSetting("customThemeColor", hex);
+                      updateSetting("theme", "custom");
+                    }}
+                    class="h-8 w-10 p-0 rounded border border-border cursor-pointer bg-transparent shrink-0"
+                    title="Click to open color picker"
+                  />
+                  <Input
+                    value={settings.customThemeColor || "#6366f1"}
+                    onInput={(e) => {
+                      const val = e.currentTarget.value.trim();
+                      updateSetting("customThemeColor", val);
+                      if (isValidHex(val)) {
+                        updateSetting("theme", "custom");
+                      }
+                    }}
+                    placeholder="#6366F1"
+                    class="h-8 text-xs font-mono max-w-[120px]"
+                  />
+                  <span class="text-xs text-muted-foreground">Pick any accent color</span>
+                </div>
+              </Show>
             </div>
 
             {/* Background Texture Pattern */}
@@ -469,17 +566,47 @@ export default function SettingsPage() {
 
             {/* Background Color Theme */}
             <div class="space-y-2 pt-2 border-t">
-              <Label class="text-xs font-semibold">Background Color Theme</Label>
+              <div class="flex items-center justify-between">
+                <Label class="text-xs font-semibold">Background Texture Color</Label>
+                <Show when={settings.backgroundTheme === "custom" || isValidHex(settings.backgroundTheme)}>
+                  <span class="text-xs font-mono text-muted-foreground font-medium">
+                    {settings.customBgColor || settings.backgroundTheme}
+                  </span>
+                </Show>
+              </div>
               <Select
-                options={THEMES_LIST.map((t) => ({ value: t.id, label: t.name }))}
-                value={settings.backgroundTheme}
-                onChange={(val) => updateSetting("backgroundTheme", val)}
+                options={[
+                  ...THEMES_LIST.map((t) => ({ value: t.id, label: t.name })),
+                  { value: "custom", label: "Custom Background Color..." },
+                ]}
+                value={settings.backgroundTheme === "custom" || isValidHex(settings.backgroundTheme) ? "custom" : settings.backgroundTheme}
+                onChange={(val) => {
+                  if (val === "custom") {
+                    updateSetting("backgroundTheme", "custom");
+                    if (!settings.customBgColor) {
+                      updateSetting("customBgColor", "#00acc1");
+                    }
+                  } else {
+                    updateSetting("backgroundTheme", val);
+                  }
+                }}
                 renderOption={(opt) => {
+                  if (opt.value === "custom") {
+                    return (
+                      <div class="flex items-center gap-2">
+                        <span
+                          class="h-3.5 w-3.5 rounded-full inline-block border shadow-sm shrink-0"
+                          style={{ "background-color": settings.customBgColor || "#00acc1" }}
+                        />
+                        <span class="font-medium text-primary">Custom Background Color...</span>
+                      </div>
+                    );
+                  }
                   const themeItem = THEMES_LIST.find((t) => t.id === opt.value);
                   return (
                     <div class="flex items-center gap-2">
                       <span
-                        class="h-3.5 w-3.5 rounded-full inline-block border"
+                        class="h-3.5 w-3.5 rounded-full inline-block border shrink-0"
                         style={{ "background-color": themeItem?.color || "#fff" }}
                       />
                       <span>{opt.label}</span>
@@ -487,6 +614,36 @@ export default function SettingsPage() {
                   );
                 }}
               />
+
+              {/* Custom Background Color Picker Row */}
+              <Show when={settings.backgroundTheme === "custom" || isValidHex(settings.backgroundTheme)}>
+                <div class="flex items-center gap-2.5 pt-1.5 p-2 rounded-md border bg-muted/20">
+                  <input
+                    type="color"
+                    value={settings.customBgColor || "#00acc1"}
+                    onInput={(e) => {
+                      const hex = e.currentTarget.value;
+                      updateSetting("customBgColor", hex);
+                      updateSetting("backgroundTheme", "custom");
+                    }}
+                    class="h-8 w-10 p-0 rounded border border-border cursor-pointer bg-transparent shrink-0"
+                    title="Click to open color picker"
+                  />
+                  <Input
+                    value={settings.customBgColor || "#00acc1"}
+                    onInput={(e) => {
+                      const val = e.currentTarget.value.trim();
+                      updateSetting("customBgColor", val);
+                      if (isValidHex(val)) {
+                        updateSetting("backgroundTheme", "custom");
+                      }
+                    }}
+                    placeholder="#00ACC1"
+                    class="h-8 text-xs font-mono max-w-[120px]"
+                  />
+                  <span class="text-xs text-muted-foreground">Pick any texture color</span>
+                </div>
+              </Show>
             </div>
 
             {/* Background Opacity */}

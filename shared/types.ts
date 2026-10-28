@@ -6,6 +6,17 @@ export type BookFormat = "Physical" | "E-book" | "Audiobook";
 
 export type TextSize = "small" | "default" | "large" | "xl";
 
+export type BaseTheme =
+  | "navy"
+  | "obsidian"
+  | "slate"
+  | "zinc"
+  | "espresso"
+  | "forest"
+  | "plum"
+  | "sepia"
+  | "light";
+
 export interface Book {
   id: string;
   title: string;
@@ -44,8 +55,11 @@ export interface ProfileItem {
 
 /** Persisted per-profile settings (stored in bulletbook_<user>_app_database.json). */
 export interface AppSettings {
+  baseTheme: BaseTheme;
   theme: string;
+  customThemeColor?: string | null;
   backgroundTheme: string;
+  customBgColor?: string | null;
   pattern: string;
   bgOpacity: number;
   showBackground: boolean;
@@ -64,8 +78,11 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  baseTheme: "navy",
   theme: "indigo",
+  customThemeColor: null,
   backgroundTheme: "indigo",
+  customBgColor: null,
   pattern: "texture",
   bgOpacity: 15,
   showBackground: true,

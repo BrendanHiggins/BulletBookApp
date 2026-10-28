@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { sanitizeUsername, MAX_PROFILES, DEFAULT_SETTINGS, type Book } from "../shared/types";
+import { isValidHex, normalizeHex, hexToHsl, getLuminance } from "../renderer/src/lib/color";
 import { achievements } from "../renderer/src/lib/achievements";
 
 describe("Shared logic", () => {
@@ -16,6 +17,38 @@ describe("Shared logic", () => {
 
   it("defaults textSize to 'default' scale", () => {
     expect(DEFAULT_SETTINGS.textSize).toBe("default");
+  });
+
+  it("defaults baseTheme to 'navy'", () => {
+    expect(DEFAULT_SETTINGS.baseTheme).toBe("navy");
+  });
+});
+
+describe("Color Math Utilities", () => {
+  it("validates hex color strings", () => {
+    expect(isValidHex("#6366f1")).toBe(true);
+    expect(isValidHex("#FFF")).toBe(true);
+    expect(isValidHex("6366f1")).toBe(false);
+    expect(isValidHex("#xyz123")).toBe(false);
+  });
+
+  it("normalizes 3-character and 6-character hex strings", () => {
+    expect(normalizeHex("#f06")).toBe("#FF0066");
+    expect(normalizeHex("6366f1")).toBe("#6366F1");
+  });
+
+  it("converts hex to accurate HSL values", () => {
+    const redHsl = hexToHsl("#ff0000");
+    expect(redHsl.h).toBe(0);
+    expect(redHsl.s).toBe(100);
+    expect(redHsl.l).toBe(50);
+  });
+
+  it("computes luminance for contrast calculation", () => {
+    expect(getLuminance("#ffffff")).toBeGreaterThan(0.95);
+    expect(getLuminance("#000000")).toBe(0);
+    expect(getLuminance("#facc15")).toBeGreaterThan(0.55); // bright yellow -> dark text
+    expect(getLuminance("#1e3a8a")).toBeLessThan(0.55); // deep blue -> white text
   });
 });
 

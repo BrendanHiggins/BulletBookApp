@@ -1,8 +1,35 @@
 import { createSignal } from "solid-js";
 import { createStore } from "solid-js/store";
-import { DEFAULT_SETTINGS, type AppSettings, type LoadedSettings, type TextSize } from "@shared/types";
+import {
+  DEFAULT_SETTINGS,
+  type AppSettings,
+  type LoadedSettings,
+  type TextSize,
+  type BaseTheme,
+} from "@shared/types";
 import { toast } from "./toast";
 import { refreshProfiles } from "./profiles";
+import { isValidHex, applyCustomAccentVariables, removeCustomAccentVariables } from "@/lib/color";
+
+export const ALL_BASE_THEMES: readonly BaseTheme[] = [
+  "navy",
+  "obsidian",
+  "slate",
+  "zinc",
+  "espresso",
+  "forest",
+  "plum",
+  "sepia",
+  "light",
+] as const;
+export const DEFAULT_BASE_THEME: BaseTheme = "navy";
+
+export function getValidBaseTheme(raw?: unknown): BaseTheme {
+  if (typeof raw === "string" && (ALL_BASE_THEMES as readonly string[]).includes(raw.toLowerCase())) {
+    return raw.toLowerCase() as BaseTheme;
+  }
+  return DEFAULT_BASE_THEME;
+}
 
 export const ALL_THEMES = [
   "red", "pink", "fuchsia", "purple", "violet", "indigo", "blue", "azure",
@@ -23,8 +50,11 @@ export function getValidTextSize(raw?: unknown): TextSize {
 const SAVE_DEBOUNCE_MS = 300;
 
 export function getValidTheme(raw?: unknown): string {
-  if (typeof raw === "string" && (ALL_THEMES as readonly string[]).includes(raw.toLowerCase())) {
-    return raw.toLowerCase();
+  if (typeof raw === "string") {
+    const lower = raw.toLowerCase();
+    if ((ALL_THEMES as readonly string[]).includes(lower)) return lower;
+    if (isValidHex(raw)) return raw;
+    if (lower === "custom") return "custom";
   }
   return DEFAULT_THEME;
 }
@@ -38,8 +68,11 @@ export function normalizeSettings(loaded: LoadedSettings | null | undefined, fal
     if (value !== undefined && value !== null) (next as any)[key] = value;
   }
   if (loaded.profilePhoto === null) next.profilePhoto = null;
+  next.baseTheme = getValidBaseTheme(next.baseTheme);
   next.theme = getValidTheme(next.theme);
   next.backgroundTheme = getValidTheme(next.backgroundTheme);
+  next.customThemeColor = typeof next.customThemeColor === "string" ? next.customThemeColor : null;
+  next.customBgColor = typeof next.customBgColor === "string" ? next.customBgColor : null;
   next.textSize = getValidTextSize(next.textSize);
   next.skipSplashScreen = Boolean(next.skipSplashScreen);
   if (typeof next.bgOpacity !== "number") next.bgOpacity = DEFAULT_SETTINGS.bgOpacity;
@@ -120,9 +153,26 @@ export function openDatabaseFolder() {
   return window.electronAPI.openDatabaseFolder();
 }
 
-/** Applies the theme class to <html>. Call inside a reactive scope (e.g. createEffect in App). */
+/** Applies the theme class and CSS variables to <html>. Call inside a reactive scope (e.g. createEffect in App). */
 export function applyThemeClass() {
   const root = document.documentElement;
   const textSize = getValidTextSize(settings.textSize);
-  root.className = `dark theme-${settings.theme} text-size-${textSize}`;
+  const baseTheme = getValidBaseTheme(settings.baseTheme);
+  const isLightMode = baseTheme === "light" || baseTheme === "sepia";
+
+  const darkClass = isLightMode ? "" : "dark";
+  const baseClass = `base-${baseTheme}`;
+  const sizeClass = `text-size-${textSize}`;
+
+  const isCustomAccent = settings.theme === "custom" || isValidHex(settings.theme);
+  const customHex = settings.theme === "custom" ? settings.customThemeColor || "#6366f1" : settings.theme;
+
+  if (isCustomAccent && isValidHex(customHex)) {
+    removeCustomAccentVariables(root);
+    applyCustomAccentVariables(customHex, root);
+    root.className = [darkClass, baseClass, sizeClass].filter(Boolean).join(" ");
+  } else {
+    removeCustomAccentVariables(root);
+    root.className = [darkClass, baseClass, `theme-${settings.theme}`, sizeClass].filter(Boolean).join(" ");
+  }
 }

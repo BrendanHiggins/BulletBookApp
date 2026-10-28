@@ -1,8 +1,9 @@
 import { createMemo, Show } from "solid-js";
 import { settings } from "@/stores/settings";
 import { HERO_PATTERNS } from "@/lib/hero-patterns";
+import { isValidHex } from "@/lib/color";
 
-const THEME_COLORS: Record<string, string> = {
+export const THEME_COLORS: Record<string, string> = {
   red: "#e53935",
   pink: "#d81b60",
   fuchsia: "#8e24aa",
@@ -28,6 +29,10 @@ const THEME_COLORS: Record<string, string> = {
 export function DynamicBackground() {
   const selectedColorHex = createMemo(() => {
     const t = settings.backgroundTheme?.toLowerCase();
+    if (t === "custom" || isValidHex(t)) {
+      const custom = t === "custom" ? settings.customBgColor || "#00acc1" : t;
+      return isValidHex(custom) ? custom : "#00acc1";
+    }
     return THEME_COLORS[t] || THEME_COLORS.indigo;
   });
 
