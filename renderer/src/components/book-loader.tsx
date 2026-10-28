@@ -8,151 +8,133 @@ interface BookLoaderProps {
 
 export function BookLoader(props: BookLoaderProps) {
   return (
-    <div class={cn("flex flex-col items-center justify-center gap-2", props.class)}>
+    <div class={cn("flex flex-col items-center justify-center gap-3 select-none", props.class)}>
       <svg
-        viewBox="0 0 120 90"
-        fill="none"
+        id="animated-book-icon"
         xmlns="http://www.w3.org/2000/svg"
-        class="h-16 w-20 text-primary overflow-visible"
+        viewBox="0 0 320 320"
+        width="220"
+        height="220"
+        fill="none"
+        class="w-40 h-40 sm:w-52 sm:h-52 overflow-visible drop-shadow-2xl"
         aria-label={props.label || "Loading"}
       >
         <style>{`
-          @keyframes bulletbook-page-turn {
+          #animated-book-icon .flip-page-1 {
+            transform-origin: 160px 150px;
+            animation: animated-book-icon-turn 2s cubic-bezier(0.42, 0, 0.58, 1) infinite both;
+            animation-play-state: running;
+          }
+          #animated-book-icon .flip-page-2 {
+            transform-origin: 160px 150px;
+            animation: animated-book-icon-turn 2s cubic-bezier(0.42, 0, 0.58, 1) -1.00s infinite both;
+            animation-play-state: running;
+          }
+
+          /* Pure horizontal page flip anchored at the central spine crease (x=160) with zero vertical jump */
+          @keyframes animated-book-icon-turn {
             0% {
-              transform: scaleX(1) skewY(0deg);
-              opacity: 0.3;
+              opacity: 0;
+              transform: scaleX(1);
             }
-            10% {
+            6% {
               opacity: 1;
-            }
-            25% {
-              transform: scaleX(0.55) skewY(-8deg);
+              transform: scaleX(1);
             }
             50% {
-              transform: scaleX(0.01) skewY(-14deg);
-            }
-            75% {
-              transform: scaleX(-0.55) skewY(8deg);
-            }
-            90% {
               opacity: 1;
+              transform: scaleX(0);
+            }
+            94% {
+              opacity: 1;
+              transform: scaleX(-1);
             }
             100% {
-              transform: scaleX(-1) skewY(0deg);
-              opacity: 0.3;
+              opacity: 0;
+              transform: scaleX(-1);
             }
-          }
-          .bb-turning-page-1 {
-            animation: bulletbook-page-turn 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-          }
-          .bb-turning-page-2 {
-            animation: bulletbook-page-turn 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-            animation-delay: -0.6s;
-          }
-          .bb-turning-page-3 {
-            animation: bulletbook-page-turn 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-            animation-delay: -1.2s;
           }
         `}</style>
 
-        {/* Book Outer Cover / Backing */}
-        <path
-          d="M 14 26 C 28 22, 46 24, 60 29 C 74 24, 92 22, 106 26 L 106 74 C 92 70, 74 72, 60 77 C 46 72, 28 70, 14 74 Z"
-          class="fill-primary/15 stroke-primary"
-          stroke-width="2.5"
-          stroke-linejoin="round"
-        />
+        {/* Steady, level book group (0 deg rotation) */}
+        <g>
+          {/* Outer Back Cover with bottom spine curved notch */}
+          <path
+            d="M 48 82 H 272 A 6 6 0 0 1 278 88 V 242 A 6 6 0 0 1 272 248 H 184 C 178 265, 142 265, 136 248 H 48 A 6 6 0 0 1 42 242 V 88 A 6 6 0 0 1 48 82 Z"
+            fill="#ffffff"
+            stroke="#000000"
+            stroke-width="16"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
 
-        {/* Static Left Page */}
-        <path
-          d="M 18 22 C 32 18, 48 20, 60 25 L 60 73 C 48 68, 32 66, 18 70 Z"
-          class="fill-card stroke-primary"
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
-        {/* Left Page Text Lines */}
-        <path
-          d="M 25 32 C 34 30, 45 31, 53 34 M 25 41 C 34 39, 45 40, 53 43 M 25 50 C 34 48, 45 49, 53 52 M 25 59 C 32 57, 40 58, 46 60"
-          class="stroke-primary/35"
-          stroke-width="1.75"
-          stroke-linecap="round"
-        />
+          {/* Lower Page Stack Edge (visible page block thickness beneath open pages) */}
+          <path
+            d="M 70 198 V 222 H 138 C 146 222, 155 225, 160 230 C 165 225, 174 222, 182 222 H 250 V 198"
+            fill="#ffffff"
+            stroke="#000000"
+            stroke-width="16"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
 
-        {/* Static Right Page */}
-        <path
-          d="M 102 22 C 88 18, 72 20, 60 25 L 60 73 C 72 68, 88 66, 102 70 Z"
-          class="fill-card stroke-primary"
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
-        {/* Right Page Text Lines */}
-        <path
-          d="M 67 34 C 75 31, 86 30, 95 32 M 67 43 C 75 40, 86 39, 95 41 M 67 52 C 75 49, 86 48, 95 50 M 67 60 C 73 58, 81 57, 88 59"
-          class="stroke-primary/35"
-          stroke-width="1.75"
-          stroke-linecap="round"
-        />
+          {/* Left Open Page */}
+          <path
+            d="M 160 80 C 160 66, 146 58, 128 58 L 76 58 A 6 6 0 0 0 70 64 V 198 L 128 198 C 146 198, 160 207, 160 222 Z"
+            fill="#ffffff"
+            stroke="#000000"
+            stroke-width="16"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
 
-        {/* Animated Turning Pages anchored at the Spine (x = 60) */}
-        <g transform="translate(60, 0)">
-          <g class="bb-turning-page-1">
-            <path
-              d="M 0 25 C 12 20, 28 18, 42 22 L 42 70 C 28 66, 12 68, 0 73 Z"
-              class="fill-card stroke-primary"
-              stroke-width="2"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M 7 34 C 15 31, 26 30, 35 32 M 7 43 C 15 40, 26 39, 35 41 M 7 52 C 15 49, 26 48, 35 50"
-              class="stroke-primary/45"
-              stroke-width="1.5"
-              stroke-linecap="round"
-            />
-          </g>
-          <g class="bb-turning-page-2">
-            <path
-              d="M 0 25 C 12 20, 28 18, 42 22 L 42 70 C 28 66, 12 68, 0 73 Z"
-              class="fill-card stroke-primary"
-              stroke-width="2"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M 7 34 C 15 31, 26 30, 35 32 M 7 43 C 15 40, 26 39, 35 41 M 7 52 C 15 49, 26 48, 35 50"
-              class="stroke-primary/45"
-              stroke-width="1.5"
-              stroke-linecap="round"
-            />
-          </g>
-          <g class="bb-turning-page-3">
-            <path
-              d="M 0 25 C 12 20, 28 18, 42 22 L 42 70 C 28 66, 12 68, 0 73 Z"
-              class="fill-card stroke-primary"
-              stroke-width="2"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M 7 34 C 15 31, 26 30, 35 32 M 7 43 C 15 40, 26 39, 35 41 M 7 52 C 15 49, 26 48, 35 50"
-              class="stroke-primary/45"
-              stroke-width="1.5"
-              stroke-linecap="round"
-            />
-          </g>
+          {/* Right Open Page */}
+          <path
+            d="M 160 80 C 160 66, 174 58, 192 58 L 244 58 A 6 6 0 0 1 250 64 V 198 L 192 198 C 174 198, 160 207, 160 222 Z"
+            fill="#ffffff"
+            stroke="#000000"
+            stroke-width="16"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          {/* Animated Flipping Page Leaf 1 (open 3-sided path anchored strictly at spine (160,80) and (160,222)) */}
+          <path
+            class="flip-page-1"
+            d="M 160 80 C 160 66, 174 58, 192 58 L 244 58 A 6 6 0 0 1 250 64 V 198 L 192 198 C 174 198, 160 207, 160 222"
+            fill="#ffffff"
+            stroke="#000000"
+            stroke-width="16"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          {/* Animated Flipping Page Leaf 2 (staggered by half cycle for continuous flow) */}
+          <path
+            class="flip-page-2"
+            d="M 160 80 C 160 66, 174 58, 192 58 L 244 58 A 6 6 0 0 1 250 64 V 198 L 192 198 C 174 198, 160 207, 160 222"
+            fill="#ffffff"
+            stroke="#000000"
+            stroke-width="16"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          {/* Central Spine Crease Line (drawn on top to anchor the binding) */}
+          <line
+            x1="160"
+            y1="80"
+            x2="160"
+            y2="222"
+            stroke="#000000"
+            stroke-width="16"
+            stroke-linecap="round"
+          />
         </g>
-
-        {/* Center Spine Highlight */}
-        <line
-          x1="60"
-          y1="25"
-          x2="60"
-          y2="77"
-          class="stroke-primary"
-          stroke-width="2.5"
-          stroke-linecap="round"
-        />
       </svg>
 
       <Show when={props.label}>
-        <span class="text-xs font-medium text-muted-foreground animate-pulse">
+        <span class="text-sm font-medium text-foreground tracking-wide animate-pulse">
           {props.label}
         </span>
       </Show>
