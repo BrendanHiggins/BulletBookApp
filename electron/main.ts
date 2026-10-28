@@ -464,6 +464,52 @@ ipcMain.handle("books:switchFile", async () => {
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
+ipcMain.handle("app:switchDatabaseFile", async () => {
+  try {
+    ensureDataFiles();
+    const result = await showOpen({
+      title: "Switch or Open Application Database File",
+      defaultPath: dirname(getActiveAppDatabasePath()),
+      filters: [
+        { name: "JSON Files", extensions: ["json"] },
+        { name: "All Files", extensions: ["*"] },
+      ],
+      properties: ["openFile", "promptToCreate"],
+    });
+    if (result.canceled || result.filePaths.length === 0) return { canceled: true };
+
+    const selectedPath = result.filePaths[0];
+    const profile = getActiveProfile();
+
+    if (!fs.existsSync(selectedPath)) {
+      const existing = getActiveAppDatabasePath();
+      if (fs.existsSync(existing)) {
+        fs.copyFileSync(existing, selectedPath);
+      } else {
+        writeJson(
+          selectedPath,
+          newAppDatabase(profile?.displayName || profile?.username || "reader", getActiveBooksFilePath())
+        );
+      }
+    }
+
+    const registry = getProfilesRegistry();
+    const activeItem = registry.profiles.find((p) => p.id === registry.activeProfileId);
+    if (activeItem) {
+      activeItem.appDatabasePath = selectedPath;
+      saveProfilesRegistry(registry);
+    }
+
+    const updatedProfile = getActiveProfile(registry);
+    const settings = loadProfileSettings(updatedProfile);
+
+    return { success: true, filePath: selectedPath, settings };
+  } catch (err) {
+    console.error("Failed to switch database file:", err);
+    return { success: false, error: errorMessage(err) };
+  }
+});
+
 ipcMain.handle("settings:load", async () => {
   ensureDataFiles();
   return loadProfileSettings(getActiveProfile());

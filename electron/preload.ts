@@ -19,6 +19,7 @@ const api: ElectronAPI = {
   importBooks: () => ipcRenderer.invoke("app:importBooks"),
   exportBooks: (data) => ipcRenderer.invoke("app:exportBooks", data),
   switchLibraryFile: () => ipcRenderer.invoke("books:switchFile"),
+  switchDatabaseFile: () => ipcRenderer.invoke("app:switchDatabaseFile"),
   listProfiles: () => ipcRenderer.invoke("profiles:list"),
   createProfile: (username) => ipcRenderer.invoke("profiles:create", username),
   selectProfile: (profileId) => ipcRenderer.invoke("profiles:select", profileId),

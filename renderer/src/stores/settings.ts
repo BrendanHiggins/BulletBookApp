@@ -1,6 +1,8 @@
 import { createSignal } from "solid-js";
 import { createStore } from "solid-js/store";
 import { DEFAULT_SETTINGS, type AppSettings, type LoadedSettings } from "@shared/types";
+import { toast } from "./toast";
+import { refreshProfiles } from "./profiles";
 
 export const ALL_THEMES = [
   "red", "pink", "fuchsia", "purple", "violet", "indigo", "blue", "azure",
@@ -79,6 +81,29 @@ export function applyLoadedSettings(loaded: LoadedSettings | null | undefined, f
   }
   setSettingsStore(normalizeSettings(loaded, fallbackName));
   if (loaded?.appDatabasePath) setAppDatabasePath(loaded.appDatabasePath);
+}
+
+export async function switchDatabaseFile(): Promise<{ success: boolean; filePath?: string; error?: string } | null> {
+  try {
+    const res = await window.electronAPI.switchDatabaseFile();
+    if (!res || res.canceled) return null;
+    if (res.success && res.filePath) {
+      setAppDatabasePath(res.filePath);
+      if (res.settings) {
+        applyLoadedSettings(res.settings);
+      }
+      await refreshProfiles();
+      toast({
+        title: "Database Switched",
+        description: "Active database file updated to:",
+        emphasis: res.filePath.split(/[\/\\]/).pop(),
+      });
+      return { success: true, filePath: res.filePath };
+    }
+    return { success: false, error: res.error };
+  } catch (err) {
+    return { success: false, error: String(err) };
+  }
 }
 
 export function openDatabaseFolder() {

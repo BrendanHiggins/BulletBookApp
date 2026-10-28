@@ -5,6 +5,8 @@ import {
   updateSetting,
   ALL_THEMES,
   openDatabaseFolder,
+  switchDatabaseFile,
+  appDatabasePath,
 } from "@/stores/settings";
 import {
   books,
@@ -53,6 +55,7 @@ import {
   Database,
   Users,
   Keyboard,
+  Loader2,
 } from "lucide-solid";
 import { cn } from "@/lib/utils";
 
@@ -85,6 +88,7 @@ export default function SettingsPage() {
 
   const [duplicatesToDelete, setDuplicatesToDelete] = createSignal<Book[]>([]);
   const [duplicateDialogOpen, setDuplicateDialogOpen] = createSignal(false);
+  const [isSwitchingDb, setIsSwitchingDb] = createSignal(false);
 
   // Photo upload and canvas resize
   const handlePhotoUpload = (e: Event) => {
@@ -197,6 +201,15 @@ export default function SettingsPage() {
   };
 
   // Export
+  const handleSwitchDatabase = async () => {
+    setIsSwitchingDb(true);
+    try {
+      await switchDatabaseFile();
+    } finally {
+      setIsSwitchingDb(false);
+    }
+  };
+
   const handleExport = async () => {
     const list = books();
     if (list.length === 0) {
@@ -730,10 +743,10 @@ export default function SettingsPage() {
               <Label class="text-xs font-semibold">Application Database</Label>
               <div class="flex items-center gap-2">
                 <Input
-                  value={activeProfile()?.appDatabasePath || "Local JSON Database"}
+                  value={appDatabasePath() || activeProfile()?.appDatabasePath || "Local JSON Database"}
                   readOnly
                   class="h-8 text-xs font-mono text-muted-foreground bg-muted/30"
-                  title={activeProfile()?.appDatabasePath}
+                  title={appDatabasePath() || activeProfile()?.appDatabasePath}
                 />
                 <Button
                   type="button"
@@ -744,6 +757,20 @@ export default function SettingsPage() {
                   title="Open folder"
                 >
                   <FolderOpen class="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSwitchDatabase}
+                  disabled={isSwitchingDb()}
+                  class="h-8 text-xs shrink-0 gap-1"
+                  title="Switch or open another database JSON file"
+                >
+                  <Show when={isSwitchingDb()} fallback={<FolderSync class="h-3.5 w-3.5 text-primary" />}>
+                    <Loader2 class="h-3.5 w-3.5 animate-spin" />
+                  </Show>
+                  <span>Switch</span>
                 </Button>
               </div>
             </div>

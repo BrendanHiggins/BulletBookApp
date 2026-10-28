@@ -110,6 +110,14 @@ export interface SwitchFileResult {
   error?: string;
 }
 
+export interface SwitchDatabaseResult {
+  success?: boolean;
+  filePath?: string;
+  settings?: LoadedSettings;
+  canceled?: boolean;
+  error?: string;
+}
+
 export interface SelectProfileResult {
   success: boolean;
   profile?: ProfileItem;
@@ -133,6 +141,7 @@ export interface ElectronAPI {
   importBooks: () => Promise<Book[] | null>;
   exportBooks: (data: Book[]) => Promise<{ success: boolean; filePath?: string; canceled?: boolean }>;
   switchLibraryFile: () => Promise<SwitchFileResult>;
+  switchDatabaseFile: () => Promise<SwitchDatabaseResult>;
   listProfiles: () => Promise<{ activeProfileId: string | null; profiles: ProfileItem[] }>;
   createProfile: (username: string) => Promise<{ success: boolean; profile?: ProfileItem; error?: string }>;
   selectProfile: (profileId: string) => Promise<SelectProfileResult>;
