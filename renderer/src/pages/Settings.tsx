@@ -52,6 +52,7 @@ import {
   ChevronRight,
   Database,
   Users,
+  Keyboard,
 } from "lucide-solid";
 import { cn } from "@/lib/utils";
 
@@ -784,6 +785,55 @@ export default function SettingsPage() {
               >
                 <Trash2 class="h-3.5 w-3.5" /> Clean Duplicates
               </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Keyboard Shortcuts & Help Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle class="font-headline text-lg flex items-center gap-2">
+              <Keyboard class="h-4 w-4 text-primary" />
+              Keyboard Shortcuts &amp; Navigation
+            </CardTitle>
+            <CardDescription class="text-xs">
+              Quick keyboard navigation shortcuts available throughout the application.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 font-mono text-xs">
+              <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
+                <span class="text-muted-foreground font-sans text-xs">Add Book</span>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+N</kbd>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
+                <span class="text-muted-foreground font-sans text-xs">Search</span>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+F / /</kbd>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
+                <span class="text-muted-foreground font-sans text-xs">Switch File</span>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+O</kbd>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
+                <span class="text-muted-foreground font-sans text-xs">Settings</span>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+,</kbd>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
+                <span class="text-muted-foreground font-sans text-xs">Library View</span>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+1</kbd>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
+                <span class="text-muted-foreground font-sans text-xs">Dashboard</span>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+2</kbd>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
+                <span class="text-muted-foreground font-sans text-xs">Badges</span>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Ctrl+3</kbd>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
+                <span class="text-muted-foreground font-sans text-xs">Close Modal</span>
+                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-[11px] shadow-sm">Esc</kbd>
+              </div>
             </div>
           </CardContent>
         </Card>

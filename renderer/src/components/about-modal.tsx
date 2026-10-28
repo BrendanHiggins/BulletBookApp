@@ -32,16 +32,16 @@ export function AboutModal(props: AboutModalProps) {
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent class="sm:max-w-md">
-        <DialogHeader class="items-center text-center space-y-3">
-          <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md">
+        <DialogHeader class="items-center text-center sm:text-center space-y-3 w-full">
+          <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md mx-auto">
             <BulletBookIcon />
           </div>
-          <div>
-            <DialogTitle class="font-headline text-2xl font-bold tracking-tight">
+          <div class="w-full text-center">
+            <DialogTitle class="font-headline text-2xl font-bold tracking-tight text-center">
               BulletBook Desktop
             </DialogTitle>
-            <DialogDescription class="text-xs font-mono text-muted-foreground mt-0.5">
-              Version 1.0.0 · Local &amp; Private · SolidJS
+            <DialogDescription class="text-xs font-mono text-muted-foreground mt-0.5 text-center">
+              Version 1.0.0 · Local &amp; Private
             </DialogDescription>
           </div>
         </DialogHeader>
@@ -51,19 +51,6 @@ export function AboutModal(props: AboutModalProps) {
             Designed for minimalist, no-frills book tracking. Inspired by bullet journals, stored securely in a local JSON file on your machine. No accounts, no cloud sync, no tracking. Free.
           </p>
 
-          <div class="rounded-lg border bg-muted/40 p-3 space-y-2 text-xs">
-            <p class="font-semibold text-foreground">Desktop Keyboard Shortcuts</p>
-            <div class="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
-              <div><kbd class="px-1.5 py-0.5 rounded bg-muted border">Ctrl+N</kbd> Add Book</div>
-              <div><kbd class="px-1.5 py-0.5 rounded bg-muted border">Ctrl+F</kbd> Search</div>
-              <div><kbd class="px-1.5 py-0.5 rounded bg-muted border">Ctrl+O</kbd> Switch File</div>
-              <div><kbd class="px-1.5 py-0.5 rounded bg-muted border">Ctrl+,</kbd> Settings</div>
-              <div><kbd class="px-1.5 py-0.5 rounded bg-muted border">Ctrl+1</kbd> Library</div>
-              <div><kbd class="px-1.5 py-0.5 rounded bg-muted border">Ctrl+2</kbd> Dashboard</div>
-              <div><kbd class="px-1.5 py-0.5 rounded bg-muted border">Ctrl+3</kbd> Badges</div>
-              <div><kbd class="px-1.5 py-0.5 rounded bg-muted border">Esc</kbd> Close Modal</div>
-            </div>
-          </div>
 
           <div class="rounded-lg border bg-muted/40 p-3 space-y-1.5 text-xs">
             <p class="font-semibold text-foreground">Our Philosophy</p>
