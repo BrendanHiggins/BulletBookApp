@@ -23,9 +23,8 @@ import {
   settings,
   updateSetting,
 } from "@/stores/settings";
-import { dataPath, switchLibraryFile, fileName } from "@/stores/books";
 import { sanitizeUsername, MAX_PROFILES } from "@shared/types";
-import { Check, Plus, ArrowRight, FolderSync, Loader2, Trash2, AlertTriangle } from "lucide-solid";
+import { Check, Plus, ArrowRight, Loader2, Trash2, AlertTriangle } from "lucide-solid";
 import { cn } from "@/lib/utils";
 
 const BulletBookIcon = () => (
@@ -47,7 +46,6 @@ export default function ProfilesPage() {
   const [newUsername, setNewUsername] = createSignal("");
   const [createError, setCreateError] = createSignal("");
   const [isSubmitting, setIsSubmitting] = createSignal(false);
-  const [isSwitching, setIsSwitching] = createSignal(false);
   const [isRedirecting, setIsRedirecting] = createSignal(false);
   const [deleteTarget, setDeleteTarget] = createSignal<any | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = createSignal("");
@@ -116,15 +114,6 @@ export default function ProfilesPage() {
       }
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleSwitchFile = async () => {
-    setIsSwitching(true);
-    try {
-      await switchLibraryFile();
-    } finally {
-      setIsSwitching(false);
     }
   };
 
@@ -333,31 +322,6 @@ export default function ProfilesPage() {
                 Skip splash screen on next launch (loads last active profile)
               </Checkbox>
             </div>
-
-            {/* Current Profile File Path Bar */}
-            <Show when={activeProfile()}>
-              <div class="mt-6 flex flex-col sm:flex-row items-center gap-3 text-xs text-muted-foreground bg-card/60 backdrop-blur-sm border rounded-lg px-4 py-3 max-w-xl mx-auto w-full shadow-sm">
-                <span class="font-semibold shrink-0 text-foreground">
-                  Active file ({activeProfile()?.username}):
-                </span>
-                <span class="font-mono truncate flex-1 text-muted-foreground text-center sm:text-left" title={dataPath()}>
-                  {fileName(dataPath()) || `bulletbook_${activeProfile()?.username}_book_data.json`}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleSwitchFile}
-                  disabled={isSwitching()}
-                  class="shrink-0 h-8 text-xs gap-1.5 w-full sm:w-auto"
-                >
-                  <Show when={isSwitching()} fallback={<FolderSync class="h-3.5 w-3.5 text-primary" />}>
-                    <Loader2 class="h-3.5 w-3.5 animate-spin" />
-                  </Show>
-                  <span>Switch File</span>
-                </Button>
-              </div>
-            </Show>
           </div>
         </Show>
 
