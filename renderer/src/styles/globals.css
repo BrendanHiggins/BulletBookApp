@@ -26,6 +26,8 @@
     --border: 217 33% 17%;
     --input: 217 33% 17%;
     --ring: 235 70% 60%;
+    --nonfiction: 25 90% 50%;
+    --nonfiction-foreground: 0 0% 100%;
     --radius: 0.5rem;
     --chart-1: 235 70% 72%;
     --chart-2: 235 70% 64%;
@@ -54,6 +56,8 @@
     --border: 217 33% 17%;
     --input: 217 33% 17%;
     --ring: 235 70% 60%;
+    --nonfiction: 25 90% 50%;
+    --nonfiction-foreground: 0 0% 100%;
     --radius: 0.5rem;
     --chart-1: 235 70% 72%;
     --chart-2: 235 70% 64%;
@@ -68,6 +72,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 355 90% 65%;
     --ring: 355 85% 55%;
+    --nonfiction: 145 75% 45%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 355 85% 67%;
     --chart-2: 355 85% 59%;
     --chart-3: 355 85% 51%;
@@ -80,6 +86,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 330 85% 70%;
     --ring: 330 80% 60%;
+    --nonfiction: 120 70% 45%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 330 80% 72%;
     --chart-2: 330 80% 64%;
     --chart-3: 330 80% 56%;
@@ -92,6 +100,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 290 80% 65%;
     --ring: 290 75% 55%;
+    --nonfiction: 80 80% 45%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 290 75% 67%;
     --chart-2: 290 75% 59%;
     --chart-3: 290 75% 51%;
@@ -104,6 +114,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 270 75% 70%;
     --ring: 270 70% 60%;
+    --nonfiction: 45 90% 50%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 270 70% 72%;
     --chart-2: 270 70% 64%;
     --chart-3: 270 70% 56%;
@@ -116,6 +128,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 255 70% 72%;
     --ring: 255 65% 62%;
+    --nonfiction: 40 90% 50%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 255 65% 74%;
     --chart-2: 255 65% 66%;
     --chart-3: 255 65% 58%;
@@ -128,6 +142,10 @@
     --primary-foreground: 0 0% 100%;
     --accent: 235 75% 70%;
     --ring: 235 70% 60%;
+    --nonfiction: 25 90% 50%;
+    --nonfiction-foreground: 0 0% 100%;
+    --nonfiction: 25 90% 50%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 235 70% 72%;
     --chart-2: 235 70% 64%;
     --chart-3: 235 70% 56%;
@@ -140,6 +158,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 210 85% 65%;
     --ring: 210 80% 55%;
+    --nonfiction: 5 85% 55%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 210 80% 67%;
     --chart-2: 210 80% 59%;
     --chart-3: 210 80% 51%;
@@ -152,6 +172,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 195 90% 60%;
     --ring: 195 85% 50%;
+    --nonfiction: 345 80% 55%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 195 85% 62%;
     --chart-2: 195 85% 54%;
     --chart-3: 195 85% 46%;
@@ -164,6 +186,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 185 90% 55%;
     --ring: 185 85% 45%;
+    --nonfiction: 330 80% 55%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 185 85% 57%;
     --chart-2: 185 85% 49%;
     --chart-3: 185 85% 41%;
@@ -176,6 +200,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 165 80% 50%;
     --ring: 165 75% 40%;
+    --nonfiction: 280 75% 55%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 165 75% 52%;
     --chart-2: 165 75% 44%;
     --chart-3: 165 75% 36%;
@@ -188,6 +214,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 140 70% 55%;
     --ring: 140 65% 45%;
+    --nonfiction: 275 75% 55%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 140 65% 57%;
     --chart-2: 140 65% 49%;
     --chart-3: 140 65% 41%;
@@ -200,6 +228,8 @@
     --primary-foreground: 224 71% 4%;
     --accent: 90 80% 55%;
     --ring: 90 75% 45%;
+    --nonfiction: 235 70% 60%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 90 75% 57%;
     --chart-2: 90 75% 49%;
     --chart-3: 90 75% 41%;
@@ -212,6 +242,8 @@
     --primary-foreground: 224 71% 4%;
     --accent: 45 95% 60%;
     --ring: 45 90% 50%;
+    --nonfiction: 200 85% 50%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 45 90% 62%;
     --chart-2: 45 90% 54%;
     --chart-3: 45 90% 46%;
@@ -224,6 +256,8 @@
     --primary-foreground: 224 71% 4%;
     --accent: 35 95% 60%;
     --ring: 35 90% 50%;
+    --nonfiction: 185 85% 45%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 35 90% 62%;
     --chart-2: 35 90% 54%;
     --chart-3: 35 90% 46%;
@@ -236,6 +270,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 25 95% 60%;
     --ring: 25 90% 50%;
+    --nonfiction: 170 75% 45%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 25 90% 62%;
     --chart-2: 25 90% 54%;
     --chart-3: 25 90% 46%;
@@ -248,6 +284,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 15 95% 65%;
     --ring: 15 90% 55%;
+    --nonfiction: 165 75% 45%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 15 90% 67%;
     --chart-2: 15 90% 59%;
     --chart-3: 15 90% 51%;
@@ -260,6 +298,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 35 30% 65%;
     --ring: 35 25% 55%;
+    --nonfiction: 200 60% 50%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 35 25% 67%;
     --chart-2: 35 25% 59%;
     --chart-3: 35 25% 51%;
@@ -272,6 +312,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 210 15% 65%;
     --ring: 210 10% 55%;
+    --nonfiction: 35 80% 50%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 210 10% 67%;
     --chart-2: 210 10% 59%;
     --chart-3: 210 10% 51%;
@@ -284,6 +326,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 240 10% 65%;
     --ring: 240 5% 55%;
+    --nonfiction: 35 80% 50%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 240 5% 67%;
     --chart-2: 240 5% 59%;
     --chart-3: 240 5% 51%;
@@ -296,6 +340,8 @@
     --primary-foreground: 0 0% 100%;
     --accent: 215 25% 65%;
     --ring: 215 20% 55%;
+    --nonfiction: 35 80% 50%;
+    --nonfiction-foreground: 0 0% 100%;
     --chart-1: 215 20% 67%;
     --chart-2: 215 20% 59%;
     --chart-3: 215 20% 51%;
@@ -303,141 +349,7 @@
     --chart-5: 215 20% 35%;
   }
 
-  /* Base Surface Atmosphere Themes */
-  html.base-navy {
-    --background: 224 71% 4%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 224 71% 4%;
-    --popover-foreground: 210 40% 98%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-  }
-
-  html.base-obsidian {
-    --background: 0 0% 0%;
-    --foreground: 210 40% 98%;
-    --card: 240 5% 7%;
-    --card-foreground: 210 40% 98%;
-    --popover: 0 0% 0%;
-    --popover-foreground: 210 40% 98%;
-    --secondary: 240 5% 14%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 240 5% 14%;
-    --muted-foreground: 240 5% 65%;
-    --border: 240 5% 18%;
-    --input: 240 5% 18%;
-  }
-
-  html.base-slate {
-    --background: 222 47% 9%;
-    --foreground: 210 40% 98%;
-    --card: 217 33% 15%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 9%;
-    --popover-foreground: 210 40% 98%;
-    --secondary: 215 25% 22%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 215 25% 22%;
-    --muted-foreground: 215 20% 68%;
-    --border: 215 25% 24%;
-    --input: 215 25% 24%;
-  }
-
-  html.base-zinc {
-    --background: 240 10% 4%;
-    --foreground: 210 40% 98%;
-    --card: 240 5% 10%;
-    --card-foreground: 210 40% 98%;
-    --popover: 240 10% 4%;
-    --popover-foreground: 210 40% 98%;
-    --secondary: 240 4% 18%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 240 4% 18%;
-    --muted-foreground: 240 5% 65%;
-    --border: 240 4% 18%;
-    --input: 240 4% 18%;
-  }
-
-  html.base-espresso {
-    --background: 20 20% 6%;
-    --foreground: 35 30% 95%;
-    --card: 20 18% 11%;
-    --card-foreground: 35 30% 95%;
-    --popover: 20 20% 6%;
-    --popover-foreground: 35 30% 95%;
-    --secondary: 20 16% 18%;
-    --secondary-foreground: 35 30% 95%;
-    --muted: 20 16% 18%;
-    --muted-foreground: 30 15% 65%;
-    --border: 20 16% 18%;
-    --input: 20 16% 18%;
-  }
-
-  html.base-forest {
-    --background: 155 35% 5%;
-    --foreground: 150 20% 96%;
-    --card: 155 30% 9%;
-    --card-foreground: 150 20% 96%;
-    --popover: 155 35% 5%;
-    --popover-foreground: 150 20% 96%;
-    --secondary: 155 25% 16%;
-    --secondary-foreground: 150 20% 96%;
-    --muted: 155 25% 16%;
-    --muted-foreground: 150 15% 65%;
-    --border: 155 25% 18%;
-    --input: 155 25% 18%;
-  }
-
-  html.base-plum {
-    --background: 270 35% 6%;
-    --foreground: 270 20% 97%;
-    --card: 270 30% 11%;
-    --card-foreground: 270 20% 97%;
-    --popover: 270 35% 6%;
-    --popover-foreground: 270 20% 97%;
-    --secondary: 270 25% 18%;
-    --secondary-foreground: 270 20% 97%;
-    --muted: 270 25% 18%;
-    --muted-foreground: 270 15% 68%;
-    --border: 270 25% 19%;
-    --input: 270 25% 19%;
-  }
-
-  html.base-sepia {
-    --background: 42 45% 94%;
-    --foreground: 30 35% 16%;
-    --card: 42 38% 88%;
-    --card-foreground: 30 35% 16%;
-    --popover: 42 45% 94%;
-    --popover-foreground: 30 35% 16%;
-    --secondary: 42 30% 80%;
-    --secondary-foreground: 30 35% 16%;
-    --muted: 42 30% 82%;
-    --muted-foreground: 30 20% 38%;
-    --border: 42 25% 76%;
-    --input: 42 25% 76%;
-  }
-
-  html.base-light {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 210 40% 98%;
-    --popover-foreground: 222 47% 11%;
-    --secondary: 210 40% 93%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 93%;
-    --muted-foreground: 215 16% 47%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-  }
+  
 
 }
 
@@ -479,3 +391,142 @@ html.text-size-xl {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: hsl(var(--muted)); border-radius: 9999px; border: 2px solid hsl(var(--background)); }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
+
+
+/* ==========================================================================
+   Base Surface Atmosphere Themes (Guaranteed Unpurged High-Specificity)
+   ========================================================================== */
+html.base-navy, html.base-navy.dark, .base-navy {
+  --background: 224 71% 4% !important;
+  --foreground: 210 40% 98% !important;
+  --card: 222 47% 11% !important;
+  --card-foreground: 210 40% 98% !important;
+  --popover: 224 71% 4% !important;
+  --popover-foreground: 210 40% 98% !important;
+  --secondary: 217 33% 17% !important;
+  --secondary-foreground: 210 40% 98% !important;
+  --muted: 217 33% 17% !important;
+  --muted-foreground: 215 20% 65% !important;
+  --border: 217 33% 17% !important;
+  --input: 217 33% 17% !important;
+}
+
+html.base-obsidian, html.base-obsidian.dark, .base-obsidian {
+  --background: 0 0% 0% !important;
+  --foreground: 210 40% 98% !important;
+  --card: 240 5% 7% !important;
+  --card-foreground: 210 40% 98% !important;
+  --popover: 0 0% 0% !important;
+  --popover-foreground: 210 40% 98% !important;
+  --secondary: 240 5% 14% !important;
+  --secondary-foreground: 210 40% 98% !important;
+  --muted: 240 5% 14% !important;
+  --muted-foreground: 240 5% 65% !important;
+  --border: 240 5% 18% !important;
+  --input: 240 5% 18% !important;
+}
+
+html.base-slate, html.base-slate.dark, .base-slate {
+  --background: 222 47% 9% !important;
+  --foreground: 210 40% 98% !important;
+  --card: 217 33% 15% !important;
+  --card-foreground: 210 40% 98% !important;
+  --popover: 222 47% 9% !important;
+  --popover-foreground: 210 40% 98% !important;
+  --secondary: 215 25% 22% !important;
+  --secondary-foreground: 210 40% 98% !important;
+  --muted: 215 25% 22% !important;
+  --muted-foreground: 215 20% 68% !important;
+  --border: 215 25% 24% !important;
+  --input: 215 25% 24% !important;
+}
+
+html.base-zinc, html.base-zinc.dark, .base-zinc {
+  --background: 240 10% 4% !important;
+  --foreground: 210 40% 98% !important;
+  --card: 240 5% 10% !important;
+  --card-foreground: 210 40% 98% !important;
+  --popover: 240 10% 4% !important;
+  --popover-foreground: 210 40% 98% !important;
+  --secondary: 240 4% 18% !important;
+  --secondary-foreground: 210 40% 98% !important;
+  --muted: 240 4% 18% !important;
+  --muted-foreground: 240 5% 65% !important;
+  --border: 240 4% 18% !important;
+  --input: 240 4% 18% !important;
+}
+
+html.base-espresso, html.base-espresso.dark, .base-espresso {
+  --background: 20 20% 6% !important;
+  --foreground: 35 30% 95% !important;
+  --card: 20 18% 11% !important;
+  --card-foreground: 35 30% 95% !important;
+  --popover: 20 20% 6% !important;
+  --popover-foreground: 35 30% 95% !important;
+  --secondary: 20 16% 18% !important;
+  --secondary-foreground: 35 30% 95% !important;
+  --muted: 20 16% 18% !important;
+  --muted-foreground: 30 15% 65% !important;
+  --border: 20 16% 18% !important;
+  --input: 20 16% 18% !important;
+}
+
+html.base-forest, html.base-forest.dark, .base-forest {
+  --background: 155 35% 5% !important;
+  --foreground: 150 20% 96% !important;
+  --card: 155 30% 9% !important;
+  --card-foreground: 150 20% 96% !important;
+  --popover: 155 35% 5% !important;
+  --popover-foreground: 150 20% 96% !important;
+  --secondary: 155 25% 16% !important;
+  --secondary-foreground: 150 20% 96% !important;
+  --muted: 155 25% 16% !important;
+  --muted-foreground: 150 15% 65% !important;
+  --border: 155 25% 18% !important;
+  --input: 155 25% 18% !important;
+}
+
+html.base-plum, html.base-plum.dark, .base-plum {
+  --background: 270 35% 6% !important;
+  --foreground: 270 20% 97% !important;
+  --card: 270 30% 11% !important;
+  --card-foreground: 270 20% 97% !important;
+  --popover: 270 35% 6% !important;
+  --popover-foreground: 270 20% 97% !important;
+  --secondary: 270 25% 18% !important;
+  --secondary-foreground: 270 20% 97% !important;
+  --muted: 270 25% 18% !important;
+  --muted-foreground: 270 15% 68% !important;
+  --border: 270 25% 19% !important;
+  --input: 270 25% 19% !important;
+}
+
+html.base-sepia, html.base-sepia.dark, .base-sepia {
+  --background: 42 45% 94% !important;
+  --foreground: 30 35% 16% !important;
+  --card: 42 38% 88% !important;
+  --card-foreground: 30 35% 16% !important;
+  --popover: 42 45% 94% !important;
+  --popover-foreground: 30 35% 16% !important;
+  --secondary: 42 30% 80% !important;
+  --secondary-foreground: 30 35% 16% !important;
+  --muted: 42 30% 82% !important;
+  --muted-foreground: 30 20% 38% !important;
+  --border: 42 25% 76% !important;
+  --input: 42 25% 76% !important;
+}
+
+html.base-light, html.base-light.dark, .base-light {
+  --background: 210 40% 98% !important;
+  --foreground: 222 47% 11% !important;
+  --card: 0 0% 100% !important;
+  --card-foreground: 222 47% 11% !important;
+  --popover: 210 40% 98% !important;
+  --popover-foreground: 222 47% 11% !important;
+  --secondary: 210 40% 93% !important;
+  --secondary-foreground: 222 47% 11% !important;
+  --muted: 210 40% 93% !important;
+  --muted-foreground: 215 16% 47% !important;
+  --border: 214 32% 91% !important;
+  --input: 214 32% 91% !important;
+}

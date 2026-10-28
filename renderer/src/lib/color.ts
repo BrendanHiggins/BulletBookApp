@@ -86,6 +86,8 @@ const CUSTOM_STYLE_PROPERTIES = [
   "--primary-foreground",
   "--accent",
   "--accent-foreground",
+  "--nonfiction",
+  "--nonfiction-foreground",
   "--ring",
   "--chart-1",
   "--chart-2",
@@ -107,6 +109,9 @@ export function applyCustomAccentVariables(hex: string, element: HTMLElement = d
   element.style.setProperty("--primary-foreground", primaryFg);
   element.style.setProperty("--accent", `${h} ${s}% ${Math.min(l + 10, 85)}%`);
   element.style.setProperty("--accent-foreground", accentFg);
+  const nfHue = (h + 150) % 360;
+  element.style.setProperty("--nonfiction", `${nfHue} 85% 52%`);
+  element.style.setProperty("--nonfiction-foreground", "0 0% 100%");
   element.style.setProperty("--ring", `${h} ${s}% ${l}%`);
 
   element.style.setProperty("--chart-1", `${h} ${s}% ${Math.min(l + 12, 90)}%`);

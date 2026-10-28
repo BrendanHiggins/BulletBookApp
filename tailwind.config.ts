@@ -3,6 +3,14 @@ import type {Config} from 'tailwindcss';
 export default {
   darkMode: ['class'],
   content: ['./renderer/index.html', './renderer/src/**/*.{ts,tsx}'],
+  safelist: [
+    'border-l-primary',
+    'border-l-nonfiction',
+    'border-l-primary/60',
+    'border-l-nonfiction/60',
+    'bg-primary',
+    'bg-nonfiction',
+  ],
   theme: {
     extend: {
       fontFamily: {
@@ -36,6 +44,10 @@ export default {
         accent: {
           DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
+        },
+        nonfiction: {
+          DEFAULT: 'hsl(var(--nonfiction))',
+          foreground: 'hsl(var(--nonfiction-foreground, 0 0% 100%))',
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',

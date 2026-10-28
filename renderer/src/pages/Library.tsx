@@ -351,8 +351,13 @@ export default function LibraryPage() {
 
   const getRowBorder = (item: Book) => {
     if (item.category === "Fiction") return "border-l-4 border-l-primary";
-    if (item.category === "Non-Fiction") return "border-l-4 border-l-accent";
+    if (item.category === "Non-Fiction") return "border-l-4 border-l-nonfiction";
     return "border-l-4 border-l-muted";
+  };
+
+  const getSubRowBorder = (subBook: Book) => {
+    if (subBook.category === "Non-Fiction") return "border-l-4 border-l-nonfiction/60";
+    return "border-l-4 border-l-primary/60";
   };
 
   const handleRowClick = (book: Book) => {
@@ -626,13 +631,25 @@ export default function LibraryPage() {
                 onClick={() => handleSort("title")}
                 class="cursor-pointer select-none font-semibold text-foreground"
               >
-                <div class="flex items-center gap-1.5">
-                  Title
-                  <Show when={sortCol() === "title"}>
-                    <Show when={sortDir() === "asc"} fallback={<ArrowDown class="h-3.5 w-3.5" />}>
-                      <ArrowUp class="h-3.5 w-3.5" />
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    Title
+                    <Show when={sortCol() === "title"}>
+                      <Show when={sortDir() === "asc"} fallback={<ArrowDown class="h-3.5 w-3.5" />}>
+                        <ArrowUp class="h-3.5 w-3.5" />
+                      </Show>
                     </Show>
-                  </Show>
+                  </div>
+                  <div class="hidden sm:flex items-center gap-2 text-xs font-normal text-muted-foreground mr-1" title="Edge highlight indicates book category">
+                    <span class="inline-flex items-center gap-1">
+                      <span class="h-2 w-2 rounded-full bg-primary inline-block" />
+                      <span class="text-[11px]">Fiction</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                      <span class="h-2 w-2 rounded-full bg-nonfiction inline-block" />
+                      <span class="text-[11px]">Non-Fiction</span>
+                    </span>
+                  </div>
                 </div>
               </TableHead>
 
@@ -989,7 +1006,10 @@ export default function LibraryPage() {
                           {(subBook) => (
                             <TableRow
                               onClick={() => handleRowClick(subBook)}
-                              class="cursor-pointer bg-card/30 hover:bg-muted/40 transition-colors border-l-4 border-l-primary/40 pl-6 text-xs"
+                              class={cn(
+                                "cursor-pointer bg-card/30 hover:bg-muted/40 transition-colors pl-6 text-xs",
+                                getSubRowBorder(subBook)
+                              )}
                             >
                               {/* Sub Title */}
                               <TableCell class="pl-8">
