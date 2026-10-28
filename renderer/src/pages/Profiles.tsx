@@ -17,6 +17,7 @@ import {
   activeProfile,
   createProfile,
   selectProfile,
+  deleteProfile,
 } from "@/stores/profiles";
 import {
   settings,
@@ -24,7 +25,7 @@ import {
 } from "@/stores/settings";
 import { dataPath, switchLibraryFile, fileName } from "@/stores/books";
 import { sanitizeUsername, MAX_PROFILES } from "@shared/types";
-import { Check, Plus, ArrowRight, FolderSync, Loader2 } from "lucide-solid";
+import { Check, Plus, ArrowRight, FolderSync, Loader2, Trash2, AlertTriangle } from "lucide-solid";
 import { cn } from "@/lib/utils";
 
 const BulletBookIcon = () => (
@@ -48,6 +49,29 @@ export default function ProfilesPage() {
   const [isSubmitting, setIsSubmitting] = createSignal(false);
   const [isSwitching, setIsSwitching] = createSignal(false);
   const [isRedirecting, setIsRedirecting] = createSignal(false);
+  const [deleteTarget, setDeleteTarget] = createSignal<any | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = createSignal("");
+  const [isDeleting, setIsDeleting] = createSignal(false);
+
+  const promptDeleteProfile = (p: any) => {
+    setDeleteTarget(p);
+    setDeleteConfirmText("");
+  };
+
+  const handleConfirmDelete = async () => {
+    const target = deleteTarget();
+    if (!target || deleteConfirmText().trim() !== "DELETE") return;
+    setIsDeleting(true);
+    try {
+      const ok = await deleteProfile(target.id);
+      if (ok) {
+        setDeleteTarget(null);
+        setDeleteConfirmText("");
+      }
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   // Auto-skip splash screen if user enabled it and did not manually click with ?force=true
   onMount(() => {
@@ -204,15 +228,35 @@ export default function ProfilesPage() {
                 {(p) => {
                   const isActive = () => activeProfile()?.id === p.id;
                   return (
-                    <button
-                      type="button"
+                    <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => handleSelect(p.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          handleSelect(p.id);
+                        }
+                      }}
                       class={cn(
-                        "flex flex-col items-center justify-center p-4 rounded-xl border bg-card/60 backdrop-blur-sm transition-all duration-200 cursor-pointer text-center group",
+                        "relative flex flex-col items-center justify-center p-4 rounded-xl border bg-card/60 backdrop-blur-sm transition-all duration-200 cursor-pointer text-center group select-none",
                         "hover:bg-accent/40 hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5",
                         isActive() && "border-primary ring-1 ring-primary/40 bg-card/90"
                       )}
                     >
+                      {/* Delete Profile Trashcan Button */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          promptDeleteProfile(p);
+                        }}
+                        class="absolute top-2 right-2 p-1.5 rounded-lg text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 opacity-70 group-hover:opacity-100 transition-all duration-150 z-10"
+                        title={`Delete profile ${p.username}`}
+                      >
+                        <Trash2 class="h-4 w-4" />
+                      </button>
+
                       <div class="relative mb-2.5">
                         <Avatar
                           src={p.photo}
@@ -237,7 +281,7 @@ export default function ProfilesPage() {
                       <span class="text-[11px] text-muted-foreground mt-0.5">
                         {typeof p.bookCount === "number" ? `${p.bookCount} books` : "Ready"}
                       </span>
-                    </button>
+                    </div>
                   );
                 }}
               </For>
@@ -370,6 +414,70 @@ export default function ProfilesPage() {
                 </Button>
               </DialogFooter>
             </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Profile Confirmation Dialog */}
+        <Dialog
+          open={deleteTarget() !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setDeleteTarget(null);
+              setDeleteConfirmText("");
+            }
+          }}
+        >
+          <DialogContent class="sm:max-w-md">
+            <DialogHeader>
+              <div class="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                <AlertTriangle class="h-6 w-6" />
+              </div>
+              <DialogTitle class="font-headline text-xl text-center">Are you sure?</DialogTitle>
+              <DialogDescription class="text-xs text-center space-y-1">
+                <span>
+                  This will permanently delete profile <strong class="text-foreground font-mono">{deleteTarget()?.username}</strong> along with its local database and reading list. This action cannot be undone.
+                </span>
+              </DialogDescription>
+            </DialogHeader>
+
+            <div class="space-y-3 py-2">
+              <Label class="text-xs">
+                To confirm, type <span class="font-mono font-bold text-destructive">DELETE</span> in the box below:
+              </Label>
+              <Input
+                placeholder="DELETE"
+                value={deleteConfirmText()}
+                onInput={(e) => setDeleteConfirmText(e.currentTarget.value)}
+                class="font-mono text-center tracking-widest text-sm"
+                autofocus
+              />
+            </div>
+
+            <DialogFooter class="gap-2 sm:gap-0">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setDeleteConfirmText("");
+                }}
+                disabled={isDeleting()}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={deleteConfirmText().trim() !== "DELETE" || isDeleting()}
+                onClick={handleConfirmDelete}
+                class="gap-1.5 font-semibold"
+              >
+                <Show when={isDeleting()} fallback={<Trash2 class="h-4 w-4" />}>
+                  <Loader2 class="h-4 w-4 animate-spin" />
+                </Show>
+                <span>Yes, Delete Profile</span>
+              </Button>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       </div>

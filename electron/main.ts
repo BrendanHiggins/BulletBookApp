@@ -371,11 +371,30 @@ ipcMain.handle("profiles:select", async (_event, profileId: string) => {
 ipcMain.handle("profiles:delete", async (_event, profileId: string) => {
   try {
     const registry = getProfilesRegistry();
-    const index = registry.profiles.findIndex((p) => p.id === profileId);
+    const index = registry.profiles.findIndex((p) => p.id === profileId || p.username === profileId);
     if (index === -1) return { success: false, error: "Profile not found." };
-    registry.profiles.splice(index, 1);
-    if (registry.activeProfileId === profileId) registry.activeProfileId = registry.profiles[0]?.id ?? null;
+    const [deleted] = registry.profiles.splice(index, 1);
+    if (registry.activeProfileId === profileId || registry.activeProfileId === deleted?.id) {
+      registry.activeProfileId = registry.profiles[0]?.id ?? null;
+    }
     saveProfilesRegistry(registry);
+
+    if (deleted?.appDatabasePath && fs.existsSync(deleted.appDatabasePath)) {
+      try {
+        fs.unlinkSync(deleted.appDatabasePath);
+      } catch (e) {
+        console.warn("Could not remove database file:", e);
+      }
+    }
+    if (deleted?.bookDataPath && fs.existsSync(deleted.bookDataPath)) {
+      try {
+        fs.unlinkSync(deleted.bookDataPath);
+      } catch (e) {
+        console.warn("Could not remove book data file:", e);
+      }
+    }
+
+    updateAppWindowTitle();
     return { success: true };
   } catch (err) {
     console.error("Failed to delete profile:", err);

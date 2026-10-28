@@ -55,6 +55,12 @@ export async function selectProfile(profileId: string): Promise<ProfileResult> {
 
 export async function deleteProfile(profileId: string): Promise<boolean> {
   const res = await window.electronAPI.deleteProfile(profileId);
-  if (res.success) await refreshProfiles();
+  if (res.success) {
+    await refreshProfiles();
+    const current = activeProfile();
+    if (current) {
+      await selectProfile(current.id);
+    }
+  }
   return res.success;
 }
