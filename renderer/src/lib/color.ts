@@ -126,3 +126,64 @@ export function removeCustomAccentVariables(element: HTMLElement = document.docu
     element.style.removeProperty(prop);
   }
 }
+
+export const DEFAULT_STATUS_COLORS = {
+  Finished: "#10b981",
+  Reading: "#3b82f6",
+  TBR: "#a855f7",
+  DNF: "#ef4444",
+} as const;
+
+export const DEFAULT_STAR_COLOR = "#f59e0b";
+export const DEFAULT_NONFICTION_COLOR = "#f97316";
+
+export function resolveStatusColor(
+  statusName: string,
+  overrides?: {
+    finished?: string | null;
+    reading?: string | null;
+    tbr?: string | null;
+    dnf?: string | null;
+  }
+): string {
+  const s = statusName?.toLowerCase().trim() || "";
+  if (s.includes("finish") || s === "read" || s === "completed") {
+    return overrides?.finished && isValidHex(overrides.finished)
+      ? overrides.finished
+      : DEFAULT_STATUS_COLORS.Finished;
+  }
+  if (s.includes("reading") || s.includes("current") || s === "in progress") {
+    return overrides?.reading && isValidHex(overrides.reading)
+      ? overrides.reading
+      : DEFAULT_STATUS_COLORS.Reading;
+  }
+  if (s.includes("to read") || s.includes("tbr") || s.includes("want") || s.includes("queued")) {
+    return overrides?.tbr && isValidHex(overrides.tbr)
+      ? overrides.tbr
+      : DEFAULT_STATUS_COLORS.TBR;
+  }
+  if (s.includes("dnf") || s.includes("did not") || s.includes("dropped") || s.includes("abandoned")) {
+    return overrides?.dnf && isValidHex(overrides.dnf)
+      ? overrides.dnf
+      : DEFAULT_STATUS_COLORS.DNF;
+  }
+  return "#94a3b8";
+}
+
+export function getStatusBadgeStyle(
+  statusName: string,
+  overrides?: {
+    finished?: string | null;
+    reading?: string | null;
+    tbr?: string | null;
+    dnf?: string | null;
+  }
+): Record<string, string> {
+  const hex = resolveStatusColor(statusName, overrides);
+  return {
+    "background-color": `${hex}22`,
+    "color": hex,
+    "border-color": `${hex}44`,
+  };
+}
+

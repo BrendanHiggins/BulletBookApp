@@ -26,6 +26,7 @@ import { toast } from "@/stores/toast";
 import { fictionGenres, nonFictionGenres, romanceTropes, subGenreMapping } from "@/lib/data";
 import { settings } from "@/stores/settings";
 import { cn } from "@/lib/utils";
+import { getStatusBadgeStyle, isValidHex } from "@/lib/color";
 
 interface BookDetailModalProps {
   isOpen: boolean;
@@ -35,22 +36,27 @@ interface BookDetailModalProps {
   onDelete?: (bookId: string) => void;
 }
 
-const statusColors: Record<string, string> = {
-  Finished: "bg-green-500/20 text-green-400 border-green-500/30",
-  Reading: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-  TBR: "bg-purple-500/20 text-purple-400 border-purple-500/30",
-  DNF: "bg-red-500/20 text-red-400 border-red-500/30",
+const getModalStatusStyle = (status: string) => {
+  return getStatusBadgeStyle(status, {
+    finished: settings.statusFinishedColor,
+    reading: settings.statusReadingColor,
+    tbr: settings.statusTbrColor,
+    dnf: settings.statusDnfColor,
+  });
 };
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function getRatingColor(rating: number) {
-  if (rating >= 5) return "text-yellow-200 fill-yellow-200";
-  if (rating >= 4) return "text-amber-400 fill-amber-400";
-  if (rating >= 3) return "text-orange-500 fill-orange-500";
-  if (rating >= 2) return "text-red-500 fill-red-500";
-  if (rating >= 1) return "text-red-700 fill-red-700";
-  return "text-gray-600";
+function getRatingColorStyle(rating: number, isFilled: boolean): { color: string; fill: string } {
+  if (!isFilled) {
+    return { color: "rgba(148, 163, 184, 0.3)", fill: "transparent" };
+  }
+  if (settings.starColor && isValidHex(settings.starColor)) {
+    return { color: settings.starColor, fill: settings.starColor };
+  }
+  const defaultColor =
+    rating >= 5 ? "#fef08a" : rating >= 4 ? "#fbbf24" : rating >= 3 ? "#f97316" : rating >= 2 ? "#ef4444" : "#b91c1c";
+  return { color: defaultColor, fill: defaultColor };
 }
 
 function getSpiceColor(rating: number) {
@@ -291,7 +297,7 @@ export function BookDetailModal(props: BookDetailModalProps) {
                 </Show>
                 <DialogDescription>{props.book!.author}</DialogDescription>
                 <div class="flex justify-center items-center flex-wrap gap-2 pt-2">
-                  <Badge variant="outline" class={cn(statusColors[props.book!.status], "w-fit")}>
+                  <Badge variant="outline" class="w-fit text-xs px-2.5 py-0.5 font-medium border transition-colors" style={getModalStatusStyle(props.book!.status)}>
                     {props.book!.status}
                   </Badge>
                   <For each={props.book!.genre}>
@@ -299,7 +305,7 @@ export function BookDetailModal(props: BookDetailModalProps) {
                   </For>
                   <For each={props.book!.subGenres || []}>
                     {(sg) => (
-                      <Badge variant="outline" class="bg-sky-500/10 text-sky-300 border-sky-500/20">
+                      <Badge variant="outline" class="bg-primary/10 text-primary border-primary/20">
                         {sg}
                       </Badge>
                     )}
@@ -330,9 +336,9 @@ export function BookDetailModal(props: BookDetailModalProps) {
                             const isHalf = settings.allowHalfStars && r === i - 0.5;
                             const isFull = r >= i;
                             return (
-                              <Show when={isHalf} fallback={<Star class={cn("w-5 h-5", isFull ? getRatingColor(r) : "text-gray-600")} />}>
-                                <StarHalf class={cn("w-5 h-5", getRatingColor(r))} />
-                              </Show>
+                              <Show when={isHalf} fallback={<Star class="w-5 h-5" style={getRatingColorStyle(r, isFull)} />}>
+  <StarHalf class="w-5 h-5" style={getRatingColorStyle(r, true)} />
+</Show>
                             );
                           }}
                         </For>
@@ -567,9 +573,9 @@ export function BookDetailModal(props: BookDetailModalProps) {
                               onClick={() => handleRatingClick(star)}
                               class="p-1 hover:scale-110 transition-transform cursor-pointer"
                             >
-                              <Show when={isHalf()} fallback={<Star class={cn("h-5 w-5", isFull() ? getRatingColor(form.rating) : "text-muted-foreground")} />}>
-                                <StarHalf class={cn("h-5 w-5", getRatingColor(form.rating))} />
-                              </Show>
+                              <Show when={isHalf()} fallback={<Star class="h-5 w-5" style={getRatingColorStyle(form.rating, isFull())} />}>
+  <StarHalf class="h-5 w-5" style={getRatingColorStyle(form.rating, true)} />
+</Show>
                             </button>
                           );
                         }}
@@ -645,7 +651,7 @@ export function BookDetailModal(props: BookDetailModalProps) {
                             class={cn(
                               "px-2 py-0.5 rounded-full text-xs font-medium border transition-colors cursor-pointer",
                               isSel()
-                                ? "bg-sky-500/20 text-sky-300 border-sky-500/50"
+                                ? "bg-primary/20 text-primary border-primary/40"
                                 : "bg-secondary/40 text-muted-foreground hover:bg-secondary border-transparent"
                             )}
                           >

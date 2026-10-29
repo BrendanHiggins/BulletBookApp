@@ -9,7 +9,7 @@ import {
 } from "@shared/types";
 import { toast } from "./toast";
 import { refreshProfiles } from "./profiles";
-import { isValidHex, applyCustomAccentVariables, removeCustomAccentVariables } from "@/lib/color";
+import { isValidHex, hexToHsl, applyCustomAccentVariables, removeCustomAccentVariables } from "@/lib/color";
 
 export const ALL_BASE_THEMES: readonly BaseTheme[] = [
   "navy",
@@ -73,6 +73,12 @@ export function normalizeSettings(loaded: LoadedSettings | null | undefined, fal
   next.backgroundTheme = getValidTheme(next.backgroundTheme);
   next.customThemeColor = typeof next.customThemeColor === "string" ? next.customThemeColor : null;
   next.customBgColor = typeof next.customBgColor === "string" ? next.customBgColor : null;
+  next.nonFictionColor = typeof next.nonFictionColor === "string" ? next.nonFictionColor : null;
+  next.starColor = typeof next.starColor === "string" ? next.starColor : null;
+  next.statusFinishedColor = typeof next.statusFinishedColor === "string" ? next.statusFinishedColor : null;
+  next.statusReadingColor = typeof next.statusReadingColor === "string" ? next.statusReadingColor : null;
+  next.statusTbrColor = typeof next.statusTbrColor === "string" ? next.statusTbrColor : null;
+  next.statusDnfColor = typeof next.statusDnfColor === "string" ? next.statusDnfColor : null;
   next.textSize = getValidTextSize(next.textSize);
   next.skipSplashScreen = Boolean(next.skipSplashScreen);
   if (typeof next.bgOpacity !== "number") next.bgOpacity = DEFAULT_SETTINGS.bgOpacity;
@@ -174,5 +180,19 @@ export function applyThemeClass() {
   } else {
     removeCustomAccentVariables(root);
     root.className = [darkClass, baseClass, `theme-${settings.theme}`, sizeClass].filter(Boolean).join(" ");
+  }
+
+  // Custom non-fiction override if user specified one
+  if (settings.nonFictionColor && isValidHex(settings.nonFictionColor)) {
+    const { h, s, l } = hexToHsl(settings.nonFictionColor);
+    root.style.setProperty("--nonfiction", `${h} ${s}% ${l}%`);
+  }
+
+  // Custom star rating color variable
+  if (settings.starColor && isValidHex(settings.starColor)) {
+    const { h, s, l } = hexToHsl(settings.starColor);
+    root.style.setProperty("--star-color", `${h} ${s}% ${l}%`);
+  } else {
+    root.style.removeProperty("--star-color");
   }
 }

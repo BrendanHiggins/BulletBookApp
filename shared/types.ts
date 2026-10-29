@@ -64,6 +64,13 @@ export interface AppSettings {
   bgOpacity: number;
   showBackground: boolean;
   textSize: TextSize;
+  // Custom color palette overrides
+  nonFictionColor?: string | null;
+  starColor?: string | null;
+  statusFinishedColor?: string | null;
+  statusReadingColor?: string | null;
+  statusTbrColor?: string | null;
+  statusDnfColor?: string | null;
   showSpiceRating: boolean;
   showRomanceTropes: boolean;
   displayPages: boolean;
@@ -87,6 +94,12 @@ export const DEFAULT_SETTINGS: AppSettings = {
   bgOpacity: 15,
   showBackground: true,
   textSize: "default",
+  nonFictionColor: null,
+  starColor: null,
+  statusFinishedColor: null,
+  statusReadingColor: null,
+  statusTbrColor: null,
+  statusDnfColor: null,
   showSpiceRating: true,
   showRomanceTropes: false,
   displayPages: true,

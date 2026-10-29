@@ -16,7 +16,7 @@ import {
   Filler,
 } from "chart.js";
 import { settings } from "@/stores/settings";
-import { hexToHsl, isValidHex } from "@/lib/color";
+import { hexToHsl, isValidHex, resolveStatusColor } from "@/lib/color";
 
 ChartJS.register(
   CategoryScale,
@@ -126,33 +126,18 @@ function getStatusColor(
   statusName: string,
   base: { h: number; s: number; l: number }
 ): string {
-  const s = statusName.toLowerCase().trim();
-  if (s.includes("finish") || s === "read" || s === "completed") {
-    return "#10b981"; // Emerald green
-  }
-  if (s.includes("reading") || s.includes("current") || s === "in progress") {
-    return `hsl(${base.h}, ${base.s}%, ${base.l}%)`; // Theme accent
-  }
-  if (
-    s.includes("to read") ||
-    s.includes("tbr") ||
-    s.includes("want") ||
-    s.includes("queued")
-  ) {
-    return "#f59e0b"; // Amber gold
-  }
-  if (
-    s.includes("dnf") ||
-    s.includes("did not") ||
-    s.includes("dropped") ||
-    s.includes("abandoned")
-  ) {
-    return "#f43f5e"; // Rose
-  }
-  return "#94a3b8"; // Slate fallback
+  return resolveStatusColor(statusName, {
+    finished: settings.statusFinishedColor,
+    reading: settings.statusReadingColor,
+    tbr: settings.statusTbrColor,
+    dnf: settings.statusDnfColor,
+  });
 }
 
 function getRatingColor(rating: number): string {
+  if (settings.starColor && isValidHex(settings.starColor)) {
+    return settings.starColor;
+  }
   if (rating >= 4.5) return "#10b981"; // Emerald
   if (rating >= 3.8) return "#f59e0b"; // Amber gold
   if (rating >= 3.0) return "#38bdf8"; // Sky blue
@@ -462,9 +447,11 @@ export function Charts(props: ChartsProps) {
   };
 
   createEffect(() => {
-    // Re-render when data or theme changes
+    // Re-render when data, theme, or custom colors change
     const _data = props.data;
     const _theme = props.themeOverride || settings.theme || settings.customThemeColor;
+    const _statuses = `${settings.statusFinishedColor}-${settings.statusReadingColor}-${settings.statusTbrColor}-${settings.statusDnfColor}`;
+    const _star = settings.starColor;
     renderChart();
   });
 

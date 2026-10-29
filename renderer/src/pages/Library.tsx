@@ -37,23 +37,29 @@ import {
   ArrowDown,
 } from "lucide-solid";
 import { cn } from "@/lib/utils";
+import { getStatusBadgeStyle, isValidHex } from "@/lib/color";
 
-const statusColors: Record<string, string> = {
-  Finished: "bg-green-500/20 text-green-400 border-green-500/30",
-  Reading: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-  TBR: "bg-purple-500/20 text-purple-400 border-purple-500/30",
-  DNF: "bg-red-500/20 text-red-400 border-red-500/30",
+const getRowStatusStyle = (status: string) => {
+  return getStatusBadgeStyle(status, {
+    finished: settings.statusFinishedColor,
+    reading: settings.statusReadingColor,
+    tbr: settings.statusTbrColor,
+    dnf: settings.statusDnfColor,
+  });
 };
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function getRatingColor(rating: number) {
-  if (rating >= 5) return "text-yellow-200 fill-yellow-200";
-  if (rating >= 4) return "text-amber-400 fill-amber-400";
-  if (rating >= 3) return "text-orange-500 fill-orange-500";
-  if (rating >= 2) return "text-red-500 fill-red-500";
-  if (rating >= 1) return "text-red-700 fill-red-700";
-  return "text-gray-600";
+function getRatingColorStyle(rating: number, isFilled: boolean): { color: string; fill: string } {
+  if (!isFilled) {
+    return { color: "rgba(148, 163, 184, 0.3)", fill: "transparent" };
+  }
+  if (settings.starColor && isValidHex(settings.starColor)) {
+    return { color: settings.starColor, fill: settings.starColor };
+  }
+  const defaultColor =
+    rating >= 5 ? "#fef08a" : rating >= 4 ? "#fbbf24" : rating >= 3 ? "#f97316" : rating >= 2 ? "#ef4444" : "#b91c1c";
+  return { color: defaultColor, fill: defaultColor };
 }
 
 function getSpiceColor(rating: number) {
@@ -855,15 +861,14 @@ export default function LibraryPage() {
                                       when={isHalf}
                                       fallback={
                                         <Star
-                                          class={cn(
-                                            "w-3.5 h-3.5",
-                                            isFull ? getRatingColor(row.rating || 0) : "text-gray-600"
-                                          )}
+                                          class="w-3.5 h-3.5"
+                                          style={getRatingColorStyle(row.rating || 0, isFull)}
                                         />
                                       }
                                     >
                                       <StarHalf
-                                        class={cn("w-3.5 h-3.5", getRatingColor(row.rating || 0))}
+                                        class="w-3.5 h-3.5"
+                                        style={getRatingColorStyle(row.rating || 0, true)}
                                       />
                                     </Show>
                                   );
@@ -905,10 +910,8 @@ export default function LibraryPage() {
                         <TableCell>
                           <Badge
                             variant="outline"
-                            class={cn(
-                              statusColors[row.status] || "bg-secondary text-secondary-foreground",
-                              "text-xs"
-                            )}
+                            class="text-xs px-2 py-0.5 font-medium border transition-colors"
+                            style={getRowStatusStyle(row.status)}
                           >
                             {row.status}
                           </Badge>
@@ -1031,10 +1034,8 @@ export default function LibraryPage() {
                                         const isFull = (subBook.rating || 0) >= star;
                                         return (
                                           <Star
-                                            class={cn(
-                                              "w-3 h-3",
-                                              isFull ? getRatingColor(subBook.rating || 0) : "text-gray-600"
-                                            )}
+                                            class="w-3 h-3"
+                                            style={getRatingColorStyle(subBook.rating || 0, isFull)}
                                           />
                                         );
                                       }}
@@ -1075,10 +1076,8 @@ export default function LibraryPage() {
                               <TableCell>
                                 <Badge
                                   variant="outline"
-                                  class={cn(
-                                    statusColors[subBook.status] || "bg-secondary",
-                                    "text-xs px-1.5 py-0"
-                                  )}
+                                  class="text-xs px-1.5 py-0 font-medium border transition-colors"
+                                  style={getRowStatusStyle(subBook.status)}
                                 >
                                   {subBook.status}
                                 </Badge>

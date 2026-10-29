@@ -186,7 +186,7 @@ export default function DashboardPage() {
               <span class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Non-Fiction Read
               </span>
-              <div class="text-3xl font-bold text-primary mt-1">
+              <div class="text-3xl font-bold text-nonfiction mt-1">
                 {stats().metrics.totalNonFiction}
               </div>
             </div>
