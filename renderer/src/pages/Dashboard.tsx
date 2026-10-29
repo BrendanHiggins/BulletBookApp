@@ -211,7 +211,7 @@ export default function DashboardPage() {
               <CardTitle class="font-headline text-base">Top 5 Genres (Finished)</CardTitle>
               <CardDescription class="text-xs">Most read genres in your finished list</CardDescription>
             </CardHeader>
-            <CardContent class="h-72">
+            <CardContent class="h-80">
               <Show
                 when={stats().genreData.length > 0}
                 fallback={<div class="flex h-full items-center justify-center text-xs text-muted-foreground">No genre data</div>}
@@ -227,7 +227,7 @@ export default function DashboardPage() {
               <CardTitle class="font-headline text-base">Format Breakdown (Finished)</CardTitle>
               <CardDescription class="text-xs">Physical, E-book, or Audiobook distribution</CardDescription>
             </CardHeader>
-            <CardContent class="h-72">
+            <CardContent class="h-80">
               <Show
                 when={stats().formatData.length > 0}
                 fallback={<div class="flex h-full items-center justify-center text-xs text-muted-foreground">No format data</div>}
@@ -243,7 +243,7 @@ export default function DashboardPage() {
               <CardTitle class="font-headline text-base">Status Breakdown (All Books)</CardTitle>
               <CardDescription class="text-xs">Finished, Reading, TBR, and DNF counts</CardDescription>
             </CardHeader>
-            <CardContent class="h-72">
+            <CardContent class="h-80">
               <Show
                 when={stats().statusData.length > 0}
                 fallback={<div class="flex h-full items-center justify-center text-xs text-muted-foreground">No status data</div>}
@@ -259,7 +259,7 @@ export default function DashboardPage() {
               <CardTitle class="font-headline text-base">Pages &amp; Books Read Per Year</CardTitle>
               <CardDescription class="text-xs">Track volume over calendar years</CardDescription>
             </CardHeader>
-            <CardContent class="h-72">
+            <CardContent class="h-80">
               <Show
                 when={stats().combinedYearlyData.length > 0}
                 fallback={<div class="flex h-full items-center justify-center text-xs text-muted-foreground">No finished books with finish year</div>}
@@ -275,7 +275,7 @@ export default function DashboardPage() {
               <CardTitle class="font-headline text-base">Average Rating by Top Genres</CardTitle>
               <CardDescription class="text-xs">How you rate your most-read genres</CardDescription>
             </CardHeader>
-            <CardContent class="h-72">
+            <CardContent class="h-80">
               <Show
                 when={stats().avgRatingByGenreData.length > 0}
                 fallback={<div class="flex h-full items-center justify-center text-xs text-muted-foreground">No rated books in top genres</div>}
@@ -291,7 +291,7 @@ export default function DashboardPage() {
               <CardTitle class="font-headline text-base">Top Authors (Finished)</CardTitle>
               <CardDescription class="text-xs">Authors with the most finished books</CardDescription>
             </CardHeader>
-            <CardContent class="h-72">
+            <CardContent class="h-80">
               <Show
                 when={stats().booksByAuthorData.length > 0}
                 fallback={<div class="flex h-full items-center justify-center text-xs text-muted-foreground">No author data</div>}
