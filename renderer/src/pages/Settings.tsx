@@ -1316,7 +1316,11 @@ export default function SettingsPage() {
               </div>
               <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
                 <span class="text-muted-foreground font-sans text-xs">Search</span>
-                <kbd class="px-2 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">Ctrl+F / /</kbd>
+                <div class="flex items-center gap-1 shrink-0 whitespace-nowrap">
+                  <kbd class="px-1.5 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">Ctrl+F</kbd>
+                  <span class="text-[10px] text-muted-foreground font-sans">or</span>
+                  <kbd class="px-1.5 py-0.5 rounded bg-muted border font-semibold text-xs shadow-sm">/</kbd>
+                </div>
               </div>
               <div class="flex items-center justify-between p-2.5 rounded-lg border bg-muted/20">
                 <span class="text-muted-foreground font-sans text-xs">Switch File</span>
