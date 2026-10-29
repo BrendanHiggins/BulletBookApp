@@ -16,7 +16,8 @@ import {
   Filler,
 } from "chart.js";
 import { settings } from "@/stores/settings";
-import { hexToHsl, isValidHex, resolveStatusColor } from "@/lib/color";
+import { hexToHsl } from "@/lib/color";
+import { getMasterTheme } from "@/lib/themes";
 
 ChartJS.register(
   CategoryScale,
@@ -54,44 +55,6 @@ export interface ChartsProps {
   themeOverride?: string;
 }
 
-const THEME_HSL: Record<string, { h: number; s: number; l: number }> = {
-  red: { h: 355, s: 85, l: 55 },
-  pink: { h: 330, s: 80, l: 60 },
-  fuchsia: { h: 290, s: 75, l: 55 },
-  purple: { h: 270, s: 70, l: 60 },
-  violet: { h: 255, s: 65, l: 62 },
-  indigo: { h: 235, s: 70, l: 60 },
-  blue: { h: 210, s: 80, l: 55 },
-  azure: { h: 195, s: 85, l: 50 },
-  cyan: { h: 185, s: 85, l: 45 },
-  jade: { h: 165, s: 75, l: 40 },
-  green: { h: 140, s: 65, l: 45 },
-  lime: { h: 90, s: 75, l: 45 },
-  yellow: { h: 45, s: 90, l: 50 },
-  amber: { h: 35, s: 90, l: 50 },
-  pumpkin: { h: 25, s: 90, l: 50 },
-  orange: { h: 15, s: 90, l: 55 },
-  sand: { h: 35, s: 25, l: 55 },
-  grey: { h: 210, s: 10, l: 55 },
-  zinc: { h: 240, s: 5, l: 55 },
-  slate: { h: 215, s: 20, l: 55 },
-};
-
-function getBaseHsl(themeOverride?: string): { h: number; s: number; l: number } {
-  if (themeOverride && THEME_HSL[themeOverride.toLowerCase()]) {
-    return THEME_HSL[themeOverride.toLowerCase()];
-  }
-  if (
-    settings.theme === "custom" &&
-    settings.customThemeColor &&
-    isValidHex(settings.customThemeColor)
-  ) {
-    return hexToHsl(settings.customThemeColor);
-  }
-  const key = (settings.theme || "indigo").toLowerCase();
-  return THEME_HSL[key] || THEME_HSL.indigo;
-}
-
 function getThemeShade(
   base: { h: number; s: number; l: number },
   index: number,
@@ -108,42 +71,6 @@ function getThemeShade(
   return `hsl(${base.h}, ${base.s}%, ${lightness}%)`;
 }
 
-function getFormatColors(
-  base: { h: number; s: number; l: number },
-  total: number
-): string[] {
-  const palette = [
-    `hsl(${base.h}, ${base.s}%, ${base.l}%)`,
-    `hsl(${(base.h + 40) % 360}, ${Math.max(base.s - 5, 50)}%, ${Math.min(base.l + 5, 65)}%)`,
-    `hsl(${(base.h + 155) % 360}, ${Math.max(base.s - 10, 45)}%, ${base.l}%)`,
-    `hsl(${(base.h + 205) % 360}, ${Math.max(base.s - 10, 45)}%, ${Math.max(base.l - 5, 40)}%)`,
-    `hsl(${(base.h + 285) % 360}, ${Math.max(base.s - 10, 45)}%, ${base.l}%)`,
-  ];
-  return Array.from({ length: total }, (_, i) => palette[i % palette.length]);
-}
-
-function getStatusColor(
-  statusName: string,
-  base: { h: number; s: number; l: number }
-): string {
-  return resolveStatusColor(statusName, {
-    finished: settings.statusFinishedColor,
-    reading: settings.statusReadingColor,
-    tbr: settings.statusTbrColor,
-    dnf: settings.statusDnfColor,
-  });
-}
-
-function getRatingColor(rating: number): string {
-  if (settings.starColor && isValidHex(settings.starColor)) {
-    return settings.starColor;
-  }
-  if (rating >= 4.5) return "#10b981"; // Emerald
-  if (rating >= 3.8) return "#f59e0b"; // Amber gold
-  if (rating >= 3.0) return "#38bdf8"; // Sky blue
-  return "#f43f5e"; // Rose
-}
-
 export function Charts(props: ChartsProps) {
   let canvasRef!: HTMLCanvasElement;
   let chartInstance: ChartJS | null = null;
@@ -155,20 +82,26 @@ export function Charts(props: ChartsProps) {
       chartInstance = null;
     }
 
-    const baseHsl = getBaseHsl(props.themeOverride);
+    const theme = getMasterTheme(props.themeOverride || settings.themePreset || settings.theme);
     const labels = props.data.map((d) => d.name);
     const total = props.data.length;
 
-    const isDark = true;
+    const isDark = !theme.isLight;
     const textColor = isDark ? "#94a3b8" : "#64748b";
     const gridColor = isDark
       ? "rgba(255, 255, 255, 0.08)"
       : "rgba(0, 0, 0, 0.08)";
-    const ringBorderColor = isDark ? "#1e293b" : "#f1f5f9";
+    const ringBorderColor = theme.surface.card;
 
     // 1. Format Breakdown - Donut / Ring chart
     if (props.chartType === "formats") {
-      const colors = getFormatColors(baseHsl, total);
+      const colors = [
+        theme.primary,
+        theme.accent,
+        theme.nonFiction,
+        theme.status.reading,
+        theme.status.tbr,
+      ];
       chartInstance = new ChartJS(canvasRef, {
         type: "doughnut",
         data: {
@@ -176,7 +109,7 @@ export function Charts(props: ChartsProps) {
           datasets: [
             {
               data: props.data.map((d) => d.count ?? 0),
-              backgroundColor: colors,
+              backgroundColor: colors.slice(0, Math.max(total, 1)),
               borderColor: ringBorderColor,
               borderWidth: 2,
               hoverOffset: 6,
@@ -218,9 +151,17 @@ export function Charts(props: ChartsProps) {
       return;
     }
 
-    // 2. Status Breakdown - Donut / Ring chart with semantic colors
+    // 2. Status Breakdown - Donut / Ring chart with theme semantic colors
     if (props.chartType === "statuses") {
-      const colors = props.data.map((d) => getStatusColor(d.name, baseHsl));
+      const colors = props.data.map((d) => {
+        const s = d.name.toLowerCase();
+        if (s.includes("finish") || s === "read") return theme.status.finished;
+        if (s.includes("reading") || s.includes("current")) return theme.status.reading;
+        if (s.includes("to read") || s.includes("tbr") || s.includes("want")) return theme.status.tbr;
+        if (s.includes("dnf") || s.includes("dropped")) return theme.status.dnf;
+        return "#94a3b8";
+      });
+
       chartInstance = new ChartJS(canvasRef, {
         type: "doughnut",
         data: {
@@ -272,6 +213,7 @@ export function Charts(props: ChartsProps) {
 
     // 3. Pages & Books Per Year - Smooth Area (Pages) + Line (Books)
     if (props.chartType === "pagesAndBooksPerYear") {
+      const { h, s, l } = hexToHsl(theme.primary);
       chartInstance = new ChartJS(canvasRef, {
         type: "line",
         data: {
@@ -282,21 +224,21 @@ export function Charts(props: ChartsProps) {
               label: "Pages Read",
               data: props.data.map((d) => d.pages ?? 0),
               fill: "origin",
-              backgroundColor: `hsla(${baseHsl.h}, ${baseHsl.s}%, ${baseHsl.l}%, 0.22)`,
-              borderColor: `hsl(${baseHsl.h}, ${baseHsl.s}%, ${baseHsl.l}%)`,
+              backgroundColor: `hsla(${h}, ${s}%, ${l}%, 0.22)`,
+              borderColor: theme.primary,
               borderWidth: 2,
               tension: 0.35,
               pointRadius: 4,
               pointHoverRadius: 6,
-              pointBackgroundColor: `hsl(${baseHsl.h}, ${baseHsl.s}%, ${baseHsl.l}%)`,
+              pointBackgroundColor: theme.primary,
               yAxisID: "y",
             },
             {
               type: "line",
               label: "Books Read",
               data: props.data.map((d) => d.count ?? d.books ?? 0),
-              borderColor: "#f97316",
-              backgroundColor: "#f97316",
+              borderColor: theme.nonFiction,
+              backgroundColor: theme.nonFiction,
               borderWidth: 2,
               tension: 0.35,
               pointRadius: 4,
@@ -345,10 +287,9 @@ export function Charts(props: ChartsProps) {
       return;
     }
 
-    // 4. Average Rating by Genre - Horizontal Rating Scorecard
+    // 4. Average Rating by Genre - Horizontal Scorecard in theme.starColor
     if (props.chartType === "avgRatingByGenre") {
       const values = props.data.map((d) => d.avgRating ?? 0);
-      const barColors = values.map((v) => getRatingColor(v));
 
       chartInstance = new ChartJS(canvasRef, {
         type: "bar",
@@ -358,7 +299,7 @@ export function Charts(props: ChartsProps) {
             {
               label: "Average Rating",
               data: values,
-              backgroundColor: barColors,
+              backgroundColor: theme.starColor,
               borderRadius: { topRight: 6, bottomRight: 6 },
             },
           ],
@@ -398,7 +339,9 @@ export function Charts(props: ChartsProps) {
 
     // 5. Ranked Horizontal Bars for Top Genres and Top Authors
     const isAuthors = props.chartType === "booksByAuthor";
-    const colors = props.data.map((_, i) => getThemeShade(baseHsl, i, total));
+    const colors = props.data.map((_, i) =>
+      getThemeShade(hexToHsl(theme.primary), i, total)
+    );
     const datasetValues = props.data.map((d) => d.count ?? 0);
 
     chartInstance = new ChartJS(canvasRef, {
@@ -447,11 +390,9 @@ export function Charts(props: ChartsProps) {
   };
 
   createEffect(() => {
-    // Re-render when data, theme, or custom colors change
+    // Re-render when data or theme changes
     const _data = props.data;
-    const _theme = props.themeOverride || settings.theme || settings.customThemeColor;
-    const _statuses = `${settings.statusFinishedColor}-${settings.statusReadingColor}-${settings.statusTbrColor}-${settings.statusDnfColor}`;
-    const _star = settings.starColor;
+    const _theme = props.themeOverride || settings.themePreset || settings.theme;
     renderChart();
   });
 

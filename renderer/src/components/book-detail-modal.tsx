@@ -27,6 +27,7 @@ import { fictionGenres, nonFictionGenres, romanceTropes, subGenreMapping } from 
 import { settings } from "@/stores/settings";
 import { cn } from "@/lib/utils";
 import { getStatusBadgeStyle, isValidHex } from "@/lib/color";
+import { getMasterTheme } from "@/lib/themes";
 
 interface BookDetailModalProps {
   isOpen: boolean;
@@ -37,11 +38,12 @@ interface BookDetailModalProps {
 }
 
 const getModalStatusStyle = (status: string) => {
+  const theme = getMasterTheme(settings.themePreset || settings.theme);
   return getStatusBadgeStyle(status, {
-    finished: settings.statusFinishedColor,
-    reading: settings.statusReadingColor,
-    tbr: settings.statusTbrColor,
-    dnf: settings.statusDnfColor,
+    finished: theme.status.finished,
+    reading: theme.status.reading,
+    tbr: theme.status.tbr,
+    dnf: theme.status.dnf,
   });
 };
 
@@ -51,12 +53,8 @@ function getRatingColorStyle(rating: number, isFilled: boolean): { color: string
   if (!isFilled) {
     return { color: "rgba(148, 163, 184, 0.3)", fill: "transparent" };
   }
-  if (settings.starColor && isValidHex(settings.starColor)) {
-    return { color: settings.starColor, fill: settings.starColor };
-  }
-  const defaultColor =
-    rating >= 5 ? "#fef08a" : rating >= 4 ? "#fbbf24" : rating >= 3 ? "#f97316" : rating >= 2 ? "#ef4444" : "#b91c1c";
-  return { color: defaultColor, fill: defaultColor };
+  const theme = getMasterTheme(settings.themePreset || settings.theme);
+  return { color: theme.starColor, fill: theme.starColor };
 }
 
 function getSpiceColor(rating: number) {

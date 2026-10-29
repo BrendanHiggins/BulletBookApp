@@ -55,6 +55,7 @@ export interface ProfileItem {
 
 /** Persisted per-profile settings (stored in bulletbook_<user>_app_database.json). */
 export interface AppSettings {
+  themePreset?: string;
   baseTheme: BaseTheme;
   theme: string;
   customThemeColor?: string | null;
@@ -85,8 +86,9 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  themePreset: "midnight-sea",
   baseTheme: "navy",
-  theme: "indigo",
+  theme: "midnight-sea",
   customThemeColor: null,
   backgroundTheme: "indigo",
   customBgColor: null,

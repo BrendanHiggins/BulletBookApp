@@ -10,6 +10,7 @@ import {
 import { toast } from "./toast";
 import { refreshProfiles } from "./profiles";
 import { isValidHex, hexToHsl, applyCustomAccentVariables, removeCustomAccentVariables } from "@/lib/color";
+import { getMasterTheme, applyMasterThemeTokens } from "@/lib/themes";
 
 export const ALL_BASE_THEMES: readonly BaseTheme[] = [
   "navy",
@@ -159,40 +160,18 @@ export function openDatabaseFolder() {
   return window.electronAPI.openDatabaseFolder();
 }
 
-/** Applies the theme class and CSS variables to <html>. Call inside a reactive scope (e.g. createEffect in App). */
+/** Applies the master theme tokens and font size to <html>. Call inside a reactive scope. */
 export function applyThemeClass() {
   const root = document.documentElement;
   const textSize = getValidTextSize(settings.textSize);
-  const baseTheme = getValidBaseTheme(settings.baseTheme);
-  const isLightMode = baseTheme === "light" || baseTheme === "sepia";
-
-  const darkClass = isLightMode ? "" : "dark";
-  const baseClass = `base-${baseTheme}`;
   const sizeClass = `text-size-${textSize}`;
 
-  const isCustomAccent = settings.theme === "custom" || isValidHex(settings.theme);
-  const customHex = settings.theme === "custom" ? settings.customThemeColor || "#6366f1" : settings.theme;
+  const activeThemeId = settings.themePreset || settings.theme || "midnight-sea";
+  const masterTheme = getMasterTheme(activeThemeId);
 
-  if (isCustomAccent && isValidHex(customHex)) {
-    removeCustomAccentVariables(root);
-    applyCustomAccentVariables(customHex, root);
-    root.className = [darkClass, baseClass, sizeClass].filter(Boolean).join(" ");
-  } else {
-    removeCustomAccentVariables(root);
-    root.className = [darkClass, baseClass, `theme-${settings.theme}`, sizeClass].filter(Boolean).join(" ");
-  }
+  // Apply all master theme tokens directly to :root
+  applyMasterThemeTokens(masterTheme, root);
 
-  // Custom non-fiction override if user specified one
-  if (settings.nonFictionColor && isValidHex(settings.nonFictionColor)) {
-    const { h, s, l } = hexToHsl(settings.nonFictionColor);
-    root.style.setProperty("--nonfiction", `${h} ${s}% ${l}%`);
-  }
-
-  // Custom star rating color variable
-  if (settings.starColor && isValidHex(settings.starColor)) {
-    const { h, s, l } = hexToHsl(settings.starColor);
-    root.style.setProperty("--star-color", `${h} ${s}% ${l}%`);
-  } else {
-    root.style.removeProperty("--star-color");
-  }
+  const darkClass = masterTheme.isLight ? "" : "dark";
+  root.className = [darkClass, sizeClass].filter(Boolean).join(" ");
 }

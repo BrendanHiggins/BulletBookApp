@@ -40,6 +40,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/overlays";
 import { HERO_PATTERNS } from "@/lib/hero-patterns";
+import { MASTER_THEMES, getMasterTheme, type ThemeGroup } from "@/lib/themes";
 import { isValidHex, DEFAULT_STATUS_COLORS, DEFAULT_STAR_COLOR, DEFAULT_NONFICTION_COLOR, getStatusBadgeStyle } from "@/lib/color";
 import { fictionGenres, nonFictionGenres, romanceTropes, subGenreMapping } from "@/lib/data";
 import type { Book, BookStatus, BookFormat } from "@shared/types";
@@ -61,41 +62,6 @@ import {
 } from "lucide-solid";
 import { cn } from "@/lib/utils";
 
-const BASE_THEMES_LIST = [
-  { id: "navy", name: "Midnight Navy (Default)", color: "#070a13", dotBorder: "#3b82f6" },
-  { id: "obsidian", name: "Obsidian (True Black)", color: "#000000", dotBorder: "#71717a" },
-  { id: "slate", name: "Slate Charcoal", color: "#0f172a", dotBorder: "#64748b" },
-  { id: "zinc", name: "Carbon Zinc", color: "#09090b", dotBorder: "#52525b" },
-  { id: "espresso", name: "Warm Espresso", color: "#140e0c", dotBorder: "#a8715a" },
-  { id: "forest", name: "Forest Night", color: "#07110c", dotBorder: "#22c55e" },
-  { id: "plum", name: "Royal Plum", color: "#0f0a17", dotBorder: "#a855f7" },
-  { id: "sepia", name: "Sepia Book (Reader)", color: "#f7f2e7", dotBorder: "#b45309" },
-  { id: "light", name: "Clean Light", color: "#f8fafc", dotBorder: "#94a3b8" },
-] as const;
-
-const THEMES_LIST = [
-  { id: "red", name: "Red", color: "hsl(355, 85%, 55%)" },
-  { id: "pink", name: "Pink", color: "hsl(330, 80%, 60%)" },
-  { id: "fuchsia", name: "Fuchsia", color: "hsl(290, 75%, 55%)" },
-  { id: "purple", name: "Purple", color: "hsl(270, 70%, 60%)" },
-  { id: "violet", name: "Violet", color: "hsl(255, 65%, 62%)" },
-  { id: "indigo", name: "Indigo (Default)", color: "hsl(235, 70%, 60%)" },
-  { id: "blue", name: "Blue", color: "hsl(210, 80%, 55%)" },
-  { id: "azure", name: "Azure", color: "hsl(195, 85%, 50%)" },
-  { id: "cyan", name: "Cyan", color: "hsl(185, 85%, 45%)" },
-  { id: "jade", name: "Jade", color: "hsl(165, 75%, 40%)" },
-  { id: "green", name: "Green", color: "hsl(140, 65%, 45%)" },
-  { id: "lime", name: "Lime", color: "hsl(90, 75%, 45%)" },
-  { id: "yellow", name: "Yellow", color: "hsl(45, 90%, 50%)" },
-  { id: "amber", name: "Amber", color: "hsl(35, 90%, 50%)" },
-  { id: "pumpkin", name: "Pumpkin", color: "hsl(25, 90%, 50%)" },
-  { id: "orange", name: "Orange", color: "hsl(15, 90%, 55%)" },
-  { id: "sand", name: "Sand", color: "hsl(35, 25%, 55%)" },
-  { id: "grey", name: "Grey", color: "hsl(210, 10%, 55%)" },
-  { id: "zinc", name: "Zinc", color: "hsl(240, 5%, 55%)" },
-  { id: "slate", name: "Slate", color: "hsl(215, 20%, 55%)" },
-];
-
 const TEXT_SIZES = [
   { id: "small", label: "Small", description: "Compact (previous scale)" },
   { id: "default", label: "Default", description: "Comfortable (larger scale)" },
@@ -109,6 +75,37 @@ export default function SettingsPage() {
 
   const [duplicatesToDelete, setDuplicatesToDelete] = createSignal<Book[]>([]);
   const [duplicateDialogOpen, setDuplicateDialogOpen] = createSignal(false);
+  const [themeFilterGroup, setThemeFilterGroup] = createSignal<ThemeGroup | "all">("all");
+
+  const activeTheme = () => getMasterTheme(settings.themePreset || settings.theme);
+  const filteredThemes = () => {
+    const g = themeFilterGroup();
+    if (g === "all") return MASTER_THEMES;
+    return MASTER_THEMES.filter((t) => t.group === g);
+  };
+
+  const selectMasterTheme = (themeId: string) => {
+    const theme = getMasterTheme(themeId);
+    updateSetting("themePreset", theme.id);
+    updateSetting("theme", theme.id);
+    updateSetting("baseTheme", theme.id as any);
+    updateSetting("backgroundTheme", theme.pattern.color);
+    updateSetting("pattern", theme.pattern.id);
+    updateSetting("bgOpacity", theme.pattern.opacity);
+    updateSetting("nonFictionColor", null);
+    updateSetting("starColor", null);
+    updateSetting("statusFinishedColor", null);
+    updateSetting("statusReadingColor", null);
+    updateSetting("statusTbrColor", null);
+    updateSetting("statusDnfColor", null);
+    updateSetting("customThemeColor", null);
+    updateSetting("customBgColor", null);
+    toast({
+      title: "Theme Applied",
+      description: `Applied ${theme.name}`,
+      emphasis: theme.tagline,
+    });
+  };
   const [isSwitchingDb, setIsSwitchingDb] = createSignal(false);
 
   // Photo upload and canvas resize
@@ -420,391 +417,156 @@ export default function SettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent class="space-y-5">
-            {/* Base Surface Theme */}
-            <div class="space-y-2">
+            {/* Master Curated Theme */}
+            <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <Label class="text-xs font-semibold">Base Atmosphere &amp; Surface</Label>
-                <span class="text-xs text-muted-foreground">
-                  {BASE_THEMES_LIST.find((b) => b.id === (settings.baseTheme || "navy"))?.name.split(" ")[0]}
+                <div>
+                  <Label class="text-sm font-semibold">Master Color Design</Label>
+                  <p class="text-xs text-muted-foreground">
+                    15 fully coordinated color palettes that style every surface, highlight, star, and badge.
+                  </p>
+                </div>
+                <span class="text-xs font-medium text-primary px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 shrink-0">
+                  {activeTheme().name}
                 </span>
               </div>
-              <Select
-                options={BASE_THEMES_LIST.map((b) => ({ value: b.id, label: b.name }))}
-                value={settings.baseTheme || "navy"}
-                onChange={(val) => updateSetting("baseTheme", val as any)}
-                renderOption={(opt) => {
-                  const item = BASE_THEMES_LIST.find((b) => b.id === opt.value);
-                  return (
-                    <div class="flex items-center gap-2.5">
-                      <span
-                        class="h-3.5 w-3.5 rounded-full inline-block shadow-sm shrink-0"
-                        style={{
-                          "background-color": item?.color || "#070a13",
-                          border: `2px solid ${item?.dotBorder || "#3b82f6"}`,
-                        }}
-                      />
-                      <span>{opt.label}</span>
-                    </div>
-                  );
-                }}
-              />
-            </div>
 
-            {/* App Color Scheme (Accent) */}
-            <div class="space-y-2 pt-2 border-t">
-              <div class="flex items-center justify-between">
-                <div>
-                <Label class="text-xs font-semibold">Accent Color Scheme</Label>
-                <p class="text-[11px] text-muted-foreground">Controls buttons, active tabs, series titles, and highlights</p>
+              {/* Category Filter Tabs */}
+              <div class="flex items-center gap-1 p-1 rounded-lg bg-muted/40 border">
+                <Button
+                  type="button"
+                  variant={themeFilterGroup() === "all" ? "default" : "ghost"}
+                  size="sm"
+                  class="text-xs h-7 px-2.5 flex-1"
+                  onClick={() => setThemeFilterGroup("all")}
+                >
+                  All (15)
+                </Button>
+                <Button
+                  type="button"
+                  variant={themeFilterGroup() === "rugged" ? "default" : "ghost"}
+                  size="sm"
+                  class="text-xs h-7 px-2.5 flex-1"
+                  onClick={() => setThemeFilterGroup("rugged")}
+                >
+                  Rugged (5)
+                </Button>
+                <Button
+                  type="button"
+                  variant={themeFilterGroup() === "romantic" ? "default" : "ghost"}
+                  size="sm"
+                  class="text-xs h-7 px-2.5 flex-1"
+                  onClick={() => setThemeFilterGroup("romantic")}
+                >
+                  Romantic (5)
+                </Button>
+                <Button
+                  type="button"
+                  variant={themeFilterGroup() === "neutral" ? "default" : "ghost"}
+                  size="sm"
+                  class="text-xs h-7 px-2.5 flex-1"
+                  onClick={() => setThemeFilterGroup("neutral")}
+                >
+                  Neutral (5)
+                </Button>
               </div>
-                <Show when={settings.theme === "custom" || isValidHex(settings.theme)}>
-                  <span class="text-xs font-mono text-primary font-medium">
-                    {settings.customThemeColor || settings.theme}
-                  </span>
-                </Show>
-              </div>
-              <Select
-                options={[
-                  ...THEMES_LIST.map((t) => ({ value: t.id, label: t.name })),
-                  { value: "custom", label: "Custom Accent Color..." },
-                ]}
-                value={settings.theme === "custom" || isValidHex(settings.theme) ? "custom" : settings.theme}
-                onChange={(val) => {
-                  if (val === "custom") {
-                    updateSetting("theme", "custom");
-                    if (!settings.customThemeColor) {
-                      updateSetting("customThemeColor", "#6366f1");
-                    }
-                  } else {
-                    updateSetting("theme", val);
-                  }
-                }}
-                renderOption={(opt) => {
-                  if (opt.value === "custom") {
+
+              {/* Theme Cards List */}
+              <div class="grid grid-cols-1 gap-2 max-h-[340px] overflow-y-auto pr-1">
+                <For each={filteredThemes()}>
+                  {(t) => {
+                    const isSelected = () => activeTheme().id === t.id;
                     return (
-                      <div class="flex items-center gap-2">
-                        <span
-                          class="h-3.5 w-3.5 rounded-full inline-block border shadow-sm shrink-0"
-                          style={{ "background-color": settings.customThemeColor || "#6366f1" }}
-                        />
-                        <span class="font-medium text-primary">Custom Accent Color...</span>
-                      </div>
-                    );
-                  }
-                  const themeItem = THEMES_LIST.find((t) => t.id === opt.value);
-                  return (
-                    <div class="flex items-center gap-2">
-                      <span
-                        class="h-3.5 w-3.5 rounded-full inline-block border shrink-0"
-                        style={{ "background-color": themeItem?.color || "#fff" }}
-                      />
-                      <span>{opt.label}</span>
-                    </div>
-                  );
-                }}
-              />
-
-              {/* Custom Accent Color Picker Row */}
-              <Show when={settings.theme === "custom" || isValidHex(settings.theme)}>
-                <div class="flex items-center gap-2.5 pt-1.5 p-2 rounded-md border bg-muted/20">
-                  <input
-                    type="color"
-                    value={settings.customThemeColor || "#6366f1"}
-                    onInput={(e) => {
-                      const hex = e.currentTarget.value;
-                      updateSetting("customThemeColor", hex);
-                      updateSetting("theme", "custom");
-                    }}
-                    class="h-8 w-10 p-0 rounded border border-border cursor-pointer bg-transparent shrink-0"
-                    title="Click to open color picker"
-                  />
-                  <Input
-                    value={settings.customThemeColor || "#6366f1"}
-                    onInput={(e) => {
-                      const val = e.currentTarget.value.trim();
-                      updateSetting("customThemeColor", val);
-                      if (isValidHex(val)) {
-                        updateSetting("theme", "custom");
-                      }
-                    }}
-                    placeholder="#6366F1"
-                    class="h-8 text-xs font-mono max-w-[120px]"
-                  />
-                  <span class="text-xs text-muted-foreground">Pick any accent color</span>
-                </div>
-              </Show>
-            </div>
-
-                        {/* Category Colors (Fiction & Non-Fiction) */}
-            <div class="space-y-3 pt-3 border-t">
-              <div class="flex items-center justify-between">
-                <div>
-                  <Label class="text-xs font-semibold">Category Highlights (Fiction &amp; Non-Fiction)</Label>
-                  <p class="text-[11px] text-muted-foreground">Row edge highlights and category indicator dots</p>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Fiction */}
-                <div class="p-3 rounded-lg border bg-card/60 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium">Fiction Category</span>
-                    <Badge variant="outline" class="text-xs px-2 py-0.5 border-l-4 border-l-primary font-medium">
-                      Fiction
-                    </Badge>
-                  </div>
-                  <p class="text-[11px] text-muted-foreground">Driven by your Accent Color Scheme</p>
-                </div>
-
-                {/* Non-Fiction */}
-                <div class="p-3 rounded-lg border bg-card/60 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium">Non-Fiction Category</span>
-                    <Badge
-                      variant="outline"
-                      class="text-xs px-2 py-0.5 border-l-4 font-medium"
-                      style={{
-                        "border-left-color": settings.nonFictionColor && isValidHex(settings.nonFictionColor) ? settings.nonFictionColor : undefined
-                      }}
-                    >
-                      Non-Fiction
-                    </Badge>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={settings.nonFictionColor && isValidHex(settings.nonFictionColor) ? settings.nonFictionColor : "#f97316"}
-                      onInput={(e) => updateSetting("nonFictionColor", e.currentTarget.value)}
-                      class="h-7 w-9 p-0 rounded border border-border cursor-pointer bg-transparent shrink-0"
-                      title="Pick custom Non-Fiction color"
-                    />
-                    <Input
-                      value={settings.nonFictionColor || ""}
-                      placeholder="#F97316 (Auto)"
-                      onInput={(e) => {
-                        const val = e.currentTarget.value.trim();
-                        updateSetting("nonFictionColor", val ? val : null);
-                      }}
-                      class="h-7 text-xs font-mono max-w-[120px]"
-                    />
-                    <Show when={settings.nonFictionColor}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => updateSetting("nonFictionColor", null)}
-                        class="h-7 text-xs px-2 text-muted-foreground hover:text-foreground"
+                      <button
+                        type="button"
+                        onClick={() => selectMasterTheme(t.id)}
+                        class={cn(
+                          "w-full text-left p-2.5 rounded-lg border transition-all cursor-pointer flex flex-col gap-1.5",
+                          isSelected()
+                            ? "bg-card border-primary ring-2 ring-primary/30 shadow-sm"
+                            : "bg-card/40 hover:bg-card border-border/50 hover:border-border"
+                        )}
                       >
-                        Reset
-                      </Button>
-                    </Show>
-                  </div>
-                </div>
-              </div>
-            </div>
+                        <div class="flex items-center justify-between w-full">
+                          <div class="flex items-center gap-2">
+                            <span
+                              class="h-3.5 w-3.5 rounded-full shadow-sm shrink-0 border"
+                              style={{
+                                "background-color": t.primary,
+                                "border-color": t.surface.border,
+                              }}
+                            />
+                            <span class="font-semibold text-xs text-foreground">{t.name}</span>
+                            <Show when={t.isLight}>
+                              <Badge variant="outline" class="text-[10px] py-0 px-1.5 h-4">Light</Badge>
+                            </Show>
+                          </div>
+                          <span class="text-[11px] text-muted-foreground font-normal truncate max-w-[200px]">
+                            {t.tagline}
+                          </span>
+                        </div>
 
-            {/* Star Rating Color */}
-            <div class="space-y-3 pt-3 border-t">
-              <div class="flex items-center justify-between">
-                <div>
-                  <Label class="text-xs font-semibold">Star Rating Color</Label>
-                  <p class="text-[11px] text-muted-foreground">Color of filled rating stars across library and book details</p>
-                </div>
-                {/* Live 5-star preview */}
-                <div class="flex items-center gap-0.5">
-                  <For each={[1, 2, 3, 4, 5]}>
-                    {(s) => (
-                      <Star
-                        class="w-4 h-4"
-                        style={{
-                          color: s <= 4 ? (settings.starColor && isValidHex(settings.starColor) ? settings.starColor : "#f59e0b") : "rgba(148, 163, 184, 0.3)",
-                          fill: s <= 4 ? (settings.starColor && isValidHex(settings.starColor) ? settings.starColor : "#f59e0b") : "transparent",
-                        }}
-                      />
-                    )}
-                  </For>
-                </div>
-              </div>
+                        {/* Live Palette Swatches Preview */}
+                        <div class="flex items-center justify-between pt-1 border-t border-border/30 text-[11px]">
+                          {/* Category Edges Preview */}
+                          <div class="flex items-center gap-1.5">
+                            <span
+                              class="inline-block px-1.5 py-0.2 rounded text-[10px] font-medium border-l-4"
+                              style={{
+                                "border-left-color": t.fiction,
+                                "background-color": `${t.fiction}15`,
+                                color: t.surface.foreground,
+                              }}
+                            >
+                              Fiction
+                            </span>
+                            <span
+                              class="inline-block px-1.5 py-0.2 rounded text-[10px] font-medium border-l-4"
+                              style={{
+                                "border-left-color": t.nonFiction,
+                                "background-color": `${t.nonFiction}15`,
+                                color: t.surface.foreground,
+                              }}
+                            >
+                              Non-Fiction
+                            </span>
+                          </div>
 
-              <div class="flex flex-wrap items-center gap-2">
-                <input
-                  type="color"
-                  value={settings.starColor && isValidHex(settings.starColor) ? settings.starColor : "#f59e0b"}
-                  onInput={(e) => updateSetting("starColor", e.currentTarget.value)}
-                  class="h-7 w-9 p-0 rounded border border-border cursor-pointer bg-transparent shrink-0"
-                  title="Pick custom star color"
-                />
-                <Input
-                  value={settings.starColor || ""}
-                  placeholder="#F59E0B (Default)"
-                  onInput={(e) => {
-                    const val = e.currentTarget.value.trim();
-                    updateSetting("starColor", val ? val : null);
+                          {/* Stars & Badges Preview */}
+                          <div class="flex items-center gap-2">
+                            <span style={{ color: t.starColor }} class="font-bold text-xs tracking-tight">★★★★★</span>
+                            <div class="flex items-center gap-1">
+                              <span
+                                class="h-2 w-2 rounded-full inline-block"
+                                style={{ "background-color": t.status.finished }}
+                                title="Finished"
+                              />
+                              <span
+                                class="h-2 w-2 rounded-full inline-block"
+                                style={{ "background-color": t.status.reading }}
+                                title="Reading"
+                              />
+                              <span
+                                class="h-2 w-2 rounded-full inline-block"
+                                style={{ "background-color": t.status.tbr }}
+                                title="TBR"
+                              />
+                              <span
+                                class="h-2 w-2 rounded-full inline-block"
+                                style={{ "background-color": t.status.dnf }}
+                                title="DNF"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    );
                   }}
-                  class="h-7 text-xs font-mono max-w-[120px]"
-                />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="h-7 text-xs px-2.5"
-                  onClick={() => updateSetting("starColor", null)}
-                >
-                  Gold (Default)
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="h-7 text-xs px-2.5"
-                  onClick={() => updateSetting("starColor", "#eab308")}
-                >
-                  Bright Yellow
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="h-7 text-xs px-2.5"
-                  onClick={() => updateSetting("starColor", "#f97316")}
-                >
-                  Warm Orange
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="h-7 text-xs px-2.5"
-                  onClick={() => updateSetting("starColor", "#f43f5e")}
-                >
-                  Rose
-                </Button>
+                </For>
               </div>
             </div>
 
-            {/* Reading Status Tag Colors */}
-            <div class="space-y-3 pt-3 border-t">
-              <div class="flex items-center justify-between">
-                <div>
-                  <Label class="text-xs font-semibold">Reading Status Tag Colors</Label>
-                  <p class="text-[11px] text-muted-foreground">Custom badge colors for Finished, Reading, TBR, and DNF</p>
-                </div>
-                <Show when={settings.statusFinishedColor || settings.statusReadingColor || settings.statusTbrColor || settings.statusDnfColor}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    class="h-7 text-xs px-2 text-muted-foreground hover:text-foreground"
-                    onClick={() => {
-                      updateSetting("statusFinishedColor", null);
-                      updateSetting("statusReadingColor", null);
-                      updateSetting("statusTbrColor", null);
-                      updateSetting("statusDnfColor", null);
-                    }}
-                  >
-                    Reset Statuses
-                  </Button>
-                </Show>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Finished */}
-                <div class="p-2.5 rounded-lg border bg-card/60 flex items-center justify-between gap-2">
-                  <Badge
-                    variant="outline"
-                    class="text-xs px-2 py-0.5 font-medium border"
-                    style={getStatusBadgeStyle("Finished", { finished: settings.statusFinishedColor })}
-                  >
-                    Finished
-                  </Badge>
-                  <div class="flex items-center gap-1.5">
-                    <input
-                      type="color"
-                      value={settings.statusFinishedColor || DEFAULT_STATUS_COLORS.Finished}
-                      onInput={(e) => updateSetting("statusFinishedColor", e.currentTarget.value)}
-                      class="h-7 w-8 p-0 rounded border border-border cursor-pointer bg-transparent shrink-0"
-                    />
-                    <Input
-                      value={settings.statusFinishedColor || ""}
-                      placeholder={DEFAULT_STATUS_COLORS.Finished}
-                      onInput={(e) => updateSetting("statusFinishedColor", e.currentTarget.value.trim() || null)}
-                      class="h-7 text-xs font-mono max-w-[95px]"
-                    />
-                  </div>
-                </div>
-
-                {/* Reading */}
-                <div class="p-2.5 rounded-lg border bg-card/60 flex items-center justify-between gap-2">
-                  <Badge
-                    variant="outline"
-                    class="text-xs px-2 py-0.5 font-medium border"
-                    style={getStatusBadgeStyle("Reading", { reading: settings.statusReadingColor })}
-                  >
-                    Reading
-                  </Badge>
-                  <div class="flex items-center gap-1.5">
-                    <input
-                      type="color"
-                      value={settings.statusReadingColor || DEFAULT_STATUS_COLORS.Reading}
-                      onInput={(e) => updateSetting("statusReadingColor", e.currentTarget.value)}
-                      class="h-7 w-8 p-0 rounded border border-border cursor-pointer bg-transparent shrink-0"
-                    />
-                    <Input
-                      value={settings.statusReadingColor || ""}
-                      placeholder={DEFAULT_STATUS_COLORS.Reading}
-                      onInput={(e) => updateSetting("statusReadingColor", e.currentTarget.value.trim() || null)}
-                      class="h-7 text-xs font-mono max-w-[95px]"
-                    />
-                  </div>
-                </div>
-
-                {/* TBR */}
-                <div class="p-2.5 rounded-lg border bg-card/60 flex items-center justify-between gap-2">
-                  <Badge
-                    variant="outline"
-                    class="text-xs px-2 py-0.5 font-medium border"
-                    style={getStatusBadgeStyle("TBR", { tbr: settings.statusTbrColor })}
-                  >
-                    TBR
-                  </Badge>
-                  <div class="flex items-center gap-1.5">
-                    <input
-                      type="color"
-                      value={settings.statusTbrColor || DEFAULT_STATUS_COLORS.TBR}
-                      onInput={(e) => updateSetting("statusTbrColor", e.currentTarget.value)}
-                      class="h-7 w-8 p-0 rounded border border-border cursor-pointer bg-transparent shrink-0"
-                    />
-                    <Input
-                      value={settings.statusTbrColor || ""}
-                      placeholder={DEFAULT_STATUS_COLORS.TBR}
-                      onInput={(e) => updateSetting("statusTbrColor", e.currentTarget.value.trim() || null)}
-                      class="h-7 text-xs font-mono max-w-[95px]"
-                    />
-                  </div>
-                </div>
-
-                {/* DNF */}
-                <div class="p-2.5 rounded-lg border bg-card/60 flex items-center justify-between gap-2">
-                  <Badge
-                    variant="outline"
-                    class="text-xs px-2 py-0.5 font-medium border"
-                    style={getStatusBadgeStyle("DNF", { dnf: settings.statusDnfColor })}
-                  >
-                    DNF
-                  </Badge>
-                  <div class="flex items-center gap-1.5">
-                    <input
-                      type="color"
-                      value={settings.statusDnfColor || DEFAULT_STATUS_COLORS.DNF}
-                      onInput={(e) => updateSetting("statusDnfColor", e.currentTarget.value)}
-                      class="h-7 w-8 p-0 rounded border border-border cursor-pointer bg-transparent shrink-0"
-                    />
-                    <Input
-                      value={settings.statusDnfColor || ""}
-                      placeholder={DEFAULT_STATUS_COLORS.DNF}
-                      onInput={(e) => updateSetting("statusDnfColor", e.currentTarget.value.trim() || null)}
-                      class="h-7 text-xs font-mono max-w-[95px]"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-{/* Background Texture Pattern */}
+            {/* Background Texture Pattern */}
             <div class="space-y-2 pt-2 border-t">
               <div class="flex items-center justify-between">
                 <Label class="text-xs font-semibold">Background Texture Pattern</Label>
@@ -835,88 +597,6 @@ export default function SettingsPage() {
                 value={settings.pattern}
                 onChange={(val) => updateSetting("pattern", val)}
               />
-            </div>
-
-            {/* Background Color Theme */}
-            <div class="space-y-2 pt-2 border-t">
-              <div class="flex items-center justify-between">
-                <Label class="text-xs font-semibold">Background Texture Color</Label>
-                <Show when={settings.backgroundTheme === "custom" || isValidHex(settings.backgroundTheme)}>
-                  <span class="text-xs font-mono text-muted-foreground font-medium">
-                    {settings.customBgColor || settings.backgroundTheme}
-                  </span>
-                </Show>
-              </div>
-              <Select
-                options={[
-                  ...THEMES_LIST.map((t) => ({ value: t.id, label: t.name })),
-                  { value: "custom", label: "Custom Background Color..." },
-                ]}
-                value={settings.backgroundTheme === "custom" || isValidHex(settings.backgroundTheme) ? "custom" : settings.backgroundTheme}
-                onChange={(val) => {
-                  if (val === "custom") {
-                    updateSetting("backgroundTheme", "custom");
-                    if (!settings.customBgColor) {
-                      updateSetting("customBgColor", "#00acc1");
-                    }
-                  } else {
-                    updateSetting("backgroundTheme", val);
-                  }
-                }}
-                renderOption={(opt) => {
-                  if (opt.value === "custom") {
-                    return (
-                      <div class="flex items-center gap-2">
-                        <span
-                          class="h-3.5 w-3.5 rounded-full inline-block border shadow-sm shrink-0"
-                          style={{ "background-color": settings.customBgColor || "#00acc1" }}
-                        />
-                        <span class="font-medium text-primary">Custom Background Color...</span>
-                      </div>
-                    );
-                  }
-                  const themeItem = THEMES_LIST.find((t) => t.id === opt.value);
-                  return (
-                    <div class="flex items-center gap-2">
-                      <span
-                        class="h-3.5 w-3.5 rounded-full inline-block border shrink-0"
-                        style={{ "background-color": themeItem?.color || "#fff" }}
-                      />
-                      <span>{opt.label}</span>
-                    </div>
-                  );
-                }}
-              />
-
-              {/* Custom Background Color Picker Row */}
-              <Show when={settings.backgroundTheme === "custom" || isValidHex(settings.backgroundTheme)}>
-                <div class="flex items-center gap-2.5 pt-1.5 p-2 rounded-md border bg-muted/20">
-                  <input
-                    type="color"
-                    value={settings.customBgColor || "#00acc1"}
-                    onInput={(e) => {
-                      const hex = e.currentTarget.value;
-                      updateSetting("customBgColor", hex);
-                      updateSetting("backgroundTheme", "custom");
-                    }}
-                    class="h-8 w-10 p-0 rounded border border-border cursor-pointer bg-transparent shrink-0"
-                    title="Click to open color picker"
-                  />
-                  <Input
-                    value={settings.customBgColor || "#00acc1"}
-                    onInput={(e) => {
-                      const val = e.currentTarget.value.trim();
-                      updateSetting("customBgColor", val);
-                      if (isValidHex(val)) {
-                        updateSetting("backgroundTheme", "custom");
-                      }
-                    }}
-                    placeholder="#00ACC1"
-                    class="h-8 text-xs font-mono max-w-[120px]"
-                  />
-                  <span class="text-xs text-muted-foreground">Pick any texture color</span>
-                </div>
-              </Show>
             </div>
 
             {/* Background Opacity */}
