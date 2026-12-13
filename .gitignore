@@ -46,5 +46,6 @@ firestore-debug.log
 # electron-vite
 /out-electron/
 /dist/
+/release/
 *service-account*.json
 

@@ -2,6 +2,9 @@
   "name": "bulletbook",
   "version": "1.0.0",
   "description": "BulletBook - Personal Desktop Book Journal",
+  "author": "Brendan Higgins <BrendanHiggins@users.noreply.github.com>",
+  "license": "Unlicense",
+  "homepage": "https://github.com/BrendanHiggins/BulletBookApp",
   "private": true,
   "main": "out-electron/main/index.js",
   "scripts": {
@@ -12,7 +15,11 @@
     "electron": "electron out-electron/main/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
-    "generate:icons": "bun scripts/generate-icons.js"
+    "generate:icons": "bun scripts/generate-icons.js",
+    "package": "bun run build && electron-builder --publish never",
+    "package:win": "bun run build && electron-builder --win --publish never",
+    "package:mac": "bun run build && electron-builder --mac --publish never",
+    "package:linux": "bun run build && electron-builder --linux --publish never"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
@@ -32,6 +39,7 @@
   "devDependencies": {
     "@types/node": "^20",
     "electron": "^45.0.0",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "postcss": "^8",
     "sharp": "^0.35.5",
